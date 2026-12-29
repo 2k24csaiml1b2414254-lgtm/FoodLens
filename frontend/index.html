@@ -1,0 +1,3085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodLens — Understand Your Food</title>
+
+<style>
+:root{
+    --bg:#f6f7fb;
+    --surface:#fff;
+    --soft:#f8f9fc;
+    --text:#101828;
+    --muted:#667085;
+    --light:#98a2b3;
+    --primary:#635bff;
+    --primary-dark:#5148e5;
+    --primary-soft:#eeecff;
+    --green:#079455;
+    --green-soft:#ecfdf3;
+    --orange:#dc6803;
+    --orange-soft:#fff7ed;
+    --red:#d92d20;
+    --red-soft:#fef3f2;
+    --border:#e6e8ef;
+    --shadow:0 16px 45px rgba(16,24,40,.07);
+    --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--text);min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.header{
+    height:72px;background:rgba(255,255,255,.94);backdrop-filter:blur(15px);
+    border-bottom:1px solid var(--border);display:flex;align-items:center;
+    justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850}
+.brand-mark{
+    width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#635bff,#8b5cf6);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;
+}
+.brand span{color:var(--primary)}
+.profile-area{display:none;align-items:center;gap:9px}
+.profile-name{font-size:12px;font-weight:750}
+.profile-badge{font-size:10px;padding:6px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);font-weight:750}
+.change-profile{border:0;background:transparent;color:var(--muted);font-size:11px}
+.app{max-width:1120px;margin:auto;padding:42px 22px 90px}
+#onboarding{max-width:700px;margin:20px auto}
+.onboarding-card,.scanner,.section-card{
+    background:#fff;border:1px solid var(--border);border-radius:25px;padding:30px;box-shadow:var(--shadow)
+}
+.onboarding-badge,.hero-badge{
+    display:inline-flex;background:var(--primary-soft);color:var(--primary-dark);
+    padding:7px 11px;border-radius:999px;font-size:10px;font-weight:800
+}
+.onboarding-title{font-size:35px;letter-spacing:-1.5px;line-height:1.08;margin-top:14px}
+.onboarding-description{margin-top:10px;color:var(--muted);font-size:13px;line-height:1.65}
+.profile-grid,.scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:25px}
+.field{display:flex;flex-direction:column}
+.field.full{grid-column:1/-1}
+.field label{font-size:10px;color:var(--muted);font-weight:800;margin-bottom:7px}
+.field input,.field select{
+    width:100%;border:1px solid #d0d5dd;border-radius:12px;padding:12px 13px;
+    background:#fff;color:var(--text);outline:none
+}
+.field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,91,255,.08)}
+.primary-button,.analyze-button{
+    width:100%;margin-top:20px;border:0;border-radius:13px;padding:14px;
+    background:var(--primary);color:#fff;font-weight:800
+}
+.primary-button:hover,.analyze-button:hover{background:var(--primary-dark)}
+.primary-button:disabled,.analyze-button:disabled{opacity:.55;cursor:not-allowed}
+.form-note{text-align:center;margin-top:12px;color:var(--light);font-size:10px}
+#productApp{display:none}
+.hero{margin-bottom:27px}
+.hero h1{font-size:clamp(36px,5vw,56px);letter-spacing:-2.7px;line-height:1.03;max-width:730px;margin-top:13px}
+.hero h1 span{color:var(--primary)}
+.hero p{max-width:700px;color:var(--muted);font-size:14px;line-height:1.7;margin-top:14px}
+.home-dashboard{margin-top:28px}
+.welcome-card{
+    background:linear-gradient(135deg,#17153d,#302a72);border-radius:25px;padding:28px;color:#fff;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:0 18px 45px rgba(38,31,103,.18)
+}
+.welcome-label{font-size:10px;color:rgba(255,255,255,.58);font-weight:800;letter-spacing:.7px}
+.welcome-title{font-size:30px;font-weight:850;letter-spacing:-1px;margin-top:6px}
+.welcome-description{font-size:11px;color:rgba(255,255,255,.65);margin-top:7px}
+.welcome-profile{
+    min-width:195px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);
+    border-radius:17px;padding:15px
+}
+.welcome-profile-title{font-size:9px;color:rgba(255,255,255,.55)}
+.welcome-profile-value{font-size:14px;font-weight:750;margin-top:5px}
+.home-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:11px;margin-top:15px}
+.home-action{
+    background:#fff;border:1px solid var(--border);border-radius:17px;padding:17px;text-align:left;
+    transition:.2s
+}
+.home-action:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(16,24,40,.06)}
+.home-action.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.home-action-icon{
+    width:35px;height:35px;border-radius:10px;background:var(--primary-soft);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:12px
+}
+.home-action.primary .home-action-icon{background:rgba(255,255,255,.13);color:#fff}
+.home-action-title{font-size:12px;font-weight:800}
+.home-action-description{font-size:9px;color:var(--muted);line-height:1.5;margin-top:4px}
+.home-action.primary .home-action-description{color:rgba(255,255,255,.65)}
+.home-section{margin-top:30px}
+.home-section-title{font-size:17px;font-weight:820}
+.home-section-subtitle{font-size:10px;color:var(--muted);margin-top:3px}
+.profile-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.profile-stat{background:#fff;border:1px solid var(--border);border-radius:15px;padding:15px}
+.profile-stat-label{font-size:9px;color:var(--light)}
+.profile-stat-value{font-size:14px;font-weight:800;margin-top:5px}
+.empty-history{margin-top:12px;background:#fff;border:1px dashed #d0d5dd;border-radius:17px;padding:25px;text-align:center}
+.empty-history-icon{font-size:25px;color:var(--primary);margin-bottom:8px}
+.empty-history-title{font-size:12px;font-weight:750}
+.empty-history-description{font-size:10px;color:var(--muted);margin-top:4px}
+.home-scan-button{margin-top:14px;border:0;background:var(--primary);color:#fff;border-radius:10px;padding:9px 14px;font-size:10px;font-weight:750}
+
+/* scanner */
+.scanner{display:none}
+.scanner-title{font-size:19px;font-weight:830}
+.scanner-subtitle{font-size:11px;color:var(--muted);margin-top:4px}
+.upload{
+    grid-column:1/-1;min-height:155px;border:1.5px dashed #c7c9d5;border-radius:17px;
+    background:var(--soft);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer
+}
+.upload:hover{border-color:var(--primary);background:#f8f7ff}
+.upload input{display:none}
+.upload-icon{
+    width:43px;height:43px;border-radius:13px;background:var(--primary-soft);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 9px;font-size:20px;font-weight:900
+}
+.upload-title{font-size:13px;font-weight:750}
+.upload-description{font-size:10px;color:var(--muted);margin-top:4px}
+#fileName{font-size:10px;color:var(--primary);font-weight:700;margin-top:8px}
+.analyze-button{grid-column:1/-1;margin-top:0}
+#status{display:none;margin-top:12px;padding:11px;border-radius:10px;font-size:11px}
+
+/* scan method toggle */
+.scan-method-toggle{display:flex;gap:10px;margin-bottom:20px}
+.scan-method-btn{
+    flex:1;padding:11px 14px;border-radius:12px;font-size:12px;font-weight:750;
+    border:1.5px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;transition:.2s
+}
+.scan-method-btn.active{
+    border-color:var(--primary);background:var(--primary-soft);color:var(--primary-dark)
+}
+
+/* barcode scanner panel */
+.barcode-panel{display:none}
+.barcode-video-wrap{
+    position:relative;border-radius:17px;overflow:hidden;background:#000;
+    aspect-ratio:4/3;max-height:320px;margin-bottom:14px
+}
+.barcode-video-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.scanner-overlay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none
+}
+.scanner-frame-box{
+    width:55%;aspect-ratio:3/2;border:2.5px solid var(--primary);border-radius:10px;
+    box-shadow:0 0 0 9999px rgba(0,0,0,.45)
+}
+.barcode-status-msg{font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px;min-height:18px}
+.barcode-stop-btn{
+    width:100%;padding:11px;border-radius:12px;border:1.5px solid var(--border);
+    background:#fff;font-size:12px;font-weight:750;color:var(--muted)
+}
+.barcode-manual-row{
+    display:flex;gap:9px;margin-top:14px
+}
+.barcode-manual-row input{
+    flex:1;border:1px solid #d0d5dd;border-radius:12px;padding:12px 13px;outline:none;font-size:13px
+}
+.barcode-manual-row input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,91,255,.08)}
+.barcode-manual-row button{
+    padding:12px 18px;border-radius:12px;border:0;background:var(--primary);
+    color:#fff;font-size:12px;font-weight:750;white-space:nowrap
+}
+.manual-fallback-label{font-size:10px;color:var(--muted);margin-top:14px;text-align:center}
+
+/* product preview card */
+.barcode-product-preview{
+    display:none;background:#fff;border:1px solid var(--border);border-radius:20px;
+    overflow:hidden;box-shadow:var(--shadow);margin-top:20px
+}
+.barcode-product-preview.visible{display:block}
+.product-preview-inner{display:grid;grid-template-columns:auto 1fr;gap:0;align-items:stretch}
+.product-preview-img{
+    width:120px;min-height:120px;object-fit:cover;display:block
+}
+.product-preview-img-placeholder{
+    width:120px;background:var(--soft);display:flex;align-items:center;
+    justify-content:center;font-size:32px
+}
+.product-preview-body{padding:18px}
+.product-preview-brand{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.5px}
+.product-preview-name{font-size:16px;font-weight:850;letter-spacing:-.4px;margin-top:3px}
+.product-preview-meta{font-size:10px;color:var(--light);margin-top:3px}
+.product-preview-barcode{font-size:9px;color:var(--muted);margin-top:4px;font-family:monospace}
+.product-preview-nutrition{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px
+}
+.ppn-item{background:var(--soft);border-radius:10px;padding:9px 7px;text-align:center}
+.ppn-value{font-size:15px;font-weight:850}
+.ppn-label{font-size:8px;color:var(--muted);margin-top:2px}
+.product-not-found{
+    display:none;margin-top:16px;padding:18px;border-radius:16px;
+    border:1.5px dashed #d0d5dd;text-align:center
+}
+.product-not-found.visible{display:block}
+.pnf-title{font-size:13px;font-weight:750;color:var(--text)}
+.pnf-msg{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.6}
+.pnf-switch{
+    margin-top:12px;border:0;background:var(--primary);color:#fff;border-radius:10px;
+    padding:9px 14px;font-size:10px;font-weight:750
+}
+.barcode-analyze-btn{
+    width:100%;margin-top:14px;border:0;border-radius:13px;padding:13px;
+    background:var(--primary);color:#fff;font-weight:800;font-size:13px
+}
+.barcode-analyze-btn:hover{background:var(--primary-dark)}
+.barcode-analyze-btn:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){
+    .product-preview-inner{grid-template-columns:1fr}
+    .product-preview-img,.product-preview-img-placeholder{width:100%;height:160px}
+    .product-preview-nutrition{grid-template-columns:repeat(3,1fr)}
+}
+
+/* results */
+#results{display:none}
+.result-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;margin-bottom:10px}
+.back-button{
+    border:1px solid var(--border);background:#fff;border-radius:11px;padding:9px 13px;
+    font-size:11px;font-weight:750;color:var(--text);box-shadow:0 5px 15px rgba(16,24,40,.04)
+}
+.new-scan-button{border:0;background:var(--primary);color:#fff;border-radius:11px;padding:9px 13px;font-size:11px;font-weight:750}
+.result-heading{font-size:25px;font-weight:850;letter-spacing:-.8px}
+.result-subheading{font-size:11px;color:var(--muted);margin-top:3px}
+.section{margin-top:30px}
+.section-title{font-size:20px;font-weight:830}
+.section-subtitle{font-size:11px;color:var(--muted);margin-top:4px;margin-bottom:13px}
+
+/* hero result */
+.food-summary{
+    background:linear-gradient(135deg,#17153d,#302a72);color:#fff;border-radius:24px;padding:26px;
+    display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:center;box-shadow:var(--shadow)
+}
+.summary-kicker{font-size:10px;color:rgba(255,255,255,.58);font-weight:800;letter-spacing:.7px}
+.summary-title{font-size:30px;font-weight:850;letter-spacing:-1px;margin-top:5px}
+.summary-text{font-size:11px;line-height:1.65;color:rgba(255,255,255,.68);margin-top:8px;max-width:560px}
+.summary-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.summary-stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.11);border-radius:15px;padding:14px}
+.summary-stat-label{font-size:9px;color:rgba(255,255,255,.55)}
+.summary-stat-value{font-size:20px;font-weight:850;margin-top:4px}
+
+/* assessment */
+.assessment{background:#fff;border:1px solid var(--border);border-radius:21px;overflow:hidden;box-shadow:var(--shadow)}
+.assessment-main{padding:23px}
+.assessment-top{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+.assessment-status{display:flex;gap:13px}
+.assessment-icon{
+    width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:900;flex:none
+}
+.green{background:var(--green-soft);color:var(--green)}
+.orange{background:var(--orange-soft);color:var(--orange)}
+.red{background:var(--red-soft);color:var(--red)}
+.assessment-label{font-size:23px;font-weight:850;letter-spacing:-.6px}
+.assessment-summary{font-size:11px;color:var(--muted);line-height:1.6;margin-top:5px;max-width:700px}
+.population{background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:7px 10px;font-size:10px;font-weight:750;white-space:nowrap}
+.flags{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.flag{border:1px solid var(--border);background:var(--soft);border-radius:14px;padding:14px}
+.flag-name{font-size:11px;font-weight:750}
+.flag-value{font-size:19px;font-weight:850;margin-top:5px}
+.flag-threshold{font-size:9px;color:var(--light);margin-top:3px}
+.flag-reason{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}
+.assessment-footer{background:var(--soft);border-top:1px solid var(--border);padding:12px 23px;color:var(--muted);font-size:9px;line-height:1.5}
+
+/* reference chart */
+.reference-card{background:#fff;border:1px solid var(--border);border-radius:21px;padding:23px;box-shadow:var(--shadow)}
+.reference-intro{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+.reference-title{font-size:18px;font-weight:830}
+.reference-text{font-size:10px;color:var(--muted);line-height:1.55;margin-top:4px}
+.reference-badge{background:var(--primary-soft);color:var(--primary-dark);font-size:9px;font-weight:800;padding:7px 9px;border-radius:999px;white-space:nowrap}
+.ref-row{margin-top:19px}
+.ref-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ref-name{font-size:11px;font-weight:750}
+.ref-numbers{font-size:10px;color:var(--muted)}
+.ref-track{height:10px;background:#eef0f5;border-radius:999px;overflow:hidden;margin-top:7px}
+.ref-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#635bff,#8b5cf6);transition:width .7s ease}
+.ref-note{font-size:9px;color:var(--light);margin-top:4px}
+.ref-empty{font-size:11px;color:var(--muted);padding:12px 0}
+
+/* nutrition */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:15px}
+.stat-label{font-size:10px;color:var(--muted)}
+.stat-value{font-size:22px;font-weight:850;margin-top:6px}
+.stat-unit{font-size:9px;color:var(--light);margin-top:2px}
+
+/* serving vs pack */
+.compare-card{background:#fff;border:1px solid var(--border);border-radius:21px;overflow:hidden;box-shadow:var(--shadow)}
+.compare-head{display:grid;grid-template-columns:1.4fr 1fr 1fr;background:var(--soft);padding:13px 17px;font-size:9px;color:var(--muted);font-weight:800}
+.compare-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;padding:13px 17px;border-top:1px solid var(--border);align-items:center}
+.compare-row div:first-child{font-size:10px;font-weight:750}
+.compare-row div:not(:first-child){font-size:11px;font-weight:800}
+
+/* insights */
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.insight-card{background:#fff;border:1px solid var(--border);border-radius:17px;padding:17px;box-shadow:0 8px 25px rgba(16,24,40,.04)}
+.insight-icon{font-size:22px}
+.insight-title{font-size:12px;font-weight:800;margin-top:10px}
+.insight-value{font-size:19px;font-weight:850;margin-top:4px}
+.insight-message{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}
+.insight-tag{display:inline-flex;margin-top:10px;font-size:8px;font-weight:800;border-radius:999px;padding:5px 7px;background:var(--soft);color:var(--muted)}
+
+/* consumption */
+.consumption{background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.consumption-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.consumption-item{background:var(--soft);border-radius:13px;padding:13px}
+.consumption-label{font-size:9px;color:var(--light)}
+.consumption-value{font-size:19px;font-weight:850;margin-top:5px}
+.consumption-callout{margin-top:13px;border-radius:13px;background:var(--primary-soft);color:#39316e;padding:12px;font-size:10px;line-height:1.55}
+
+/* ingredients */
+.ingredient-list{background:#fff;border:1px solid var(--border);border-radius:17px;overflow:hidden}
+.ingredient{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border)}
+.ingredient:last-child{border-bottom:0}
+.ingredient-name{font-size:11px;font-weight:650}
+.code{padding:4px 7px;border-radius:6px;background:var(--orange-soft);color:#9a3412;font-size:8px;font-weight:800}
+.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.evidence{background:#fff;border:1px solid var(--border);border-radius:16px;padding:17px}
+.evidence-code{color:var(--primary);font-size:17px;font-weight:850}
+.evidence-name{font-size:11px;font-weight:750;margin-top:4px}
+.evidence-function,.evidence-description,.evidence-source{font-size:9px;color:var(--muted);line-height:1.5;margin-top:8px}
+.evidence-source{padding-top:9px;border-top:1px solid var(--border)}
+.empty{padding:17px;border:1px dashed #d0d5dd;border-radius:13px;color:var(--muted);font-size:10px}
+
+/* footer note */
+.simple-note{font-size:9px;color:var(--light);line-height:1.6;margin-top:9px}
+@media(max-width:800px){
+    .home-actions{grid-template-columns:1fr 1fr}
+    .home-action.primary{grid-column:1/-1}
+    .profile-overview{grid-template-columns:1fr 1fr}
+    .food-summary{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .flags,.insight-grid{grid-template-columns:1fr 1fr}
+    .consumption-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+    .header{padding:0 15px}
+    .profile-area{gap:6px}
+    .change-profile{font-size:10px}
+    .app{padding:28px 13px 60px}
+    .onboarding-card,.scanner,.reference-card{padding:21px}
+    .profile-grid,.scan-grid{grid-template-columns:1fr}
+    .field.full{grid-column:auto}
+    .upload,.analyze-button{grid-column:auto}
+    .welcome-card{flex-direction:column;align-items:stretch}
+    .welcome-profile{min-width:0}
+    .home-actions{grid-template-columns:1fr}
+    .home-action.primary{grid-column:auto}
+    .profile-overview{grid-template-columns:1fr 1fr}
+    .flags,.insight-grid,.evidence-grid{grid-template-columns:1fr}
+    .stats,.consumption-grid{grid-template-columns:1fr 1fr}
+    .result-toolbar{align-items:flex-start;flex-direction:column}
+    .summary-title{font-size:26px}
+    .assessment-top{flex-direction:column}
+    .compare-head,.compare-row{grid-template-columns:1.3fr 1fr 1fr}
+}
+@media(max-width:430px){
+    .profile-overview,.stats,.consumption-grid{grid-template-columns:1fr}
+    .onboarding-title{font-size:29px}
+    .hero h1{font-size:39px}
+}
+
+/* Extended Feature Styles */
+.profile-selector-wrap{display:flex;align-items:center;gap:8px}
+.profile-select{
+    font-size:11px;font-weight:750;padding:5px 9px;border-radius:10px;
+    border:1px solid var(--border);background:#fff;color:var(--text);outline:none;cursor:pointer
+}
+.profile-select:focus{border-color:var(--primary)}
+.profile-mgmt-btn{
+    border:1px solid var(--border);background:#fff;border-radius:9px;
+    padding:5px 8px;font-size:10px;font-weight:750;color:var(--muted);cursor:pointer
+}
+.profile-mgmt-btn:hover{color:var(--text);border-color:var(--primary)}
+
+/* Dashboard Navigation Tabs */
+.dash-nav{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.dash-tab{
+    padding:8px 14px;border-radius:12px;font-size:11px;font-weight:750;
+    border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;transition:.15s
+}
+.dash-tab:hover{color:var(--text);border-color:var(--primary)}
+.dash-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Subviews (History, Saved Foods, Compare, Consumption) */
+.subview{display:none;margin-top:24px}
+.subview-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.subview-title{font-size:18px;font-weight:830}
+.subview-actions{display:flex;gap:8px;align-items:center}
+.subview-search{
+    padding:7px 12px;border:1px solid var(--border);border-radius:10px;font-size:11px;outline:none
+}
+.subview-search:focus{border-color:var(--primary)}
+.subview-filter{
+    padding:7px 10px;border:1px solid var(--border);border-radius:10px;font-size:11px;background:#fff;outline:none;cursor:pointer
+}
+
+/* History & Saved Foods Cards Grid */
+.cards-list{display:flex;flex-direction:column;gap:10px}
+.item-card{
+    background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;box-shadow:0 4px 15px rgba(16,24,40,.03);
+    transition:.15s
+}
+.item-card:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(16,24,40,.06)}
+.item-card-left{display:flex;align-items:center;gap:14px}
+.item-card-thumb{
+    width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--soft);
+    display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0
+}
+.item-card-details{display:flex;flex-direction:column}
+.item-card-brand{font-size:9px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.4px}
+.item-card-name{font-size:13px;font-weight:800;color:var(--text);margin-top:2px}
+.item-card-meta{font-size:10px;color:var(--light);margin-top:3px}
+.item-card-actions{display:flex;gap:6px;align-items:center}
+.btn-sm{
+    padding:6px 11px;border-radius:9px;font-size:10px;font-weight:750;cursor:pointer;
+    border:1px solid var(--border);background:#fff;color:var(--text)
+}
+.btn-sm:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-sm.primary:hover{background:var(--primary-dark)}
+.btn-sm.danger{color:var(--red);border-color:#fecdca}
+.btn-sm.danger:hover{background:var(--red-soft)}
+
+/* Allergen Banner */
+.allergen-banner{
+    border-radius:16px;padding:14px 18px;margin-bottom:20px;
+    display:flex;align-items:flex-start;gap:12px
+}
+.allergen-banner.warning{background:var(--red-soft);border:1.5px solid #fecdca;color:#b42318}
+.allergen-banner.caution{background:var(--orange-soft);border:1.5px solid #fedf89;color:#b54708}
+.allergen-banner.clear{background:var(--green-soft);border:1px solid #abefc6;color:var(--green)}
+.allergen-banner-icon{font-size:20px;line-height:1}
+.allergen-banner-title{font-size:12px;font-weight:800}
+.allergen-banner-body{font-size:11px;line-height:1.5;margin-top:3px}
+
+/* Provenance & Confidence Badge */
+.provenance-card{
+    background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 18px;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;box-shadow:0 4px 15px rgba(16,24,40,.03)
+}
+.provenance-left{display:flex;align-items:center;gap:10px}
+.provenance-level{
+    padding:4px 9px;border-radius:999px;font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.5px
+}
+.level-high{background:var(--green-soft);color:var(--green)}
+.level-medium{background:var(--orange-soft);color:var(--orange)}
+.level-low{background:var(--red-soft);color:var(--red)}
+.provenance-text{font-size:10px;color:var(--muted)}
+.provenance-version{font-size:9px;color:var(--light);font-family:monospace}
+
+/* Why Explanations Accordion */
+.why-section{background:#fff;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.why-header{
+    padding:16px 20px;background:var(--soft);border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;cursor:pointer
+}
+.why-header-title{font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px}
+.why-badge{padding:3px 7px;border-radius:999px;font-size:9px;font-weight:800;background:var(--primary-soft);color:var(--primary-dark)}
+.why-body{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.why-item{border-left:3px solid var(--primary);padding-left:12px}
+.why-item-subject{font-size:11px;font-weight:800;color:var(--text)}
+.why-item-reason{font-size:11px;color:var(--muted);line-height:1.55;margin-top:2px}
+.why-item-source{font-size:9px;color:var(--light);margin-top:3px}
+
+/* Better Alternatives */
+.alt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.alt-card{
+    background:#fff;border:1.5px solid #d0d5dd;border-radius:18px;padding:18px;box-shadow:0 4px 15px rgba(16,24,40,.03);
+    display:flex;flex-direction:column;justify-content:space-between;gap:12px
+}
+.alt-card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.alt-brand{font-size:9px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.alt-name{font-size:14px;font-weight:850;color:var(--text);margin-top:2px}
+.alt-reasons{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.alt-reason-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;
+    font-size:10px;font-weight:750;background:var(--green-soft);color:var(--green)
+}
+.alt-disclaimer{font-size:9px;color:var(--light);line-height:1.4}
+
+/* Action Bar in Results */
+.result-actions-bar{
+    display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px;margin-bottom:20px
+}
+
+/* Comparison Table */
+.compare-screen-table{
+    width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden;
+    box-shadow:var(--shadow);border:1px solid var(--border)
+}
+.compare-screen-table th,.compare-screen-table td{
+    padding:13px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:11px
+}
+.compare-screen-table th{background:var(--soft);font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.compare-screen-table tr:last-child td{border-bottom:0}
+.compare-screen-table tr:hover td{background:rgba(99,91,255,.02)}
+.diff-badge{display:inline-block;padding:3px 7px;border-radius:6px;font-size:9px;font-weight:800}
+.diff-lower{background:var(--green-soft);color:var(--green)}
+.diff-higher{background:var(--orange-soft);color:var(--orange)}
+.diff-none{color:var(--light);font-style:italic}
+
+/* Compare Tray */
+#compareTray{display:none}
+#compareTray.visible{display:flex !important}
+
+/* Modal Windows (Family Management & Feedback) */
+.modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(16,24,40,.6);backdrop-filter:blur(4px);
+    z-index:100;align-items:center;justify-content:center;padding:16px
+}
+.modal-overlay.active{display:flex}
+.modal-box{
+    background:#fff;border-radius:24px;width:100%;max-width:540px;max-height:90vh;
+    overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.2);padding:26px
+}
+.modal-title{font-size:20px;font-weight:850;letter-spacing:-.5px}
+.modal-subtitle{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.modal-close{
+    float:right;background:transparent;border:0;font-size:20px;font-weight:700;color:var(--muted);cursor:pointer
+}
+</style>
+</head>
+
+<body>
+<header class="header">
+    <div class="brand">
+        <div class="brand-mark">F</div>
+        Food<span>Lens</span>
+    </div>
+    <div id="profileArea" class="profile-area">
+        <span id="profileName" class="profile-name" style="display:none"></span>
+        <div class="profile-selector-wrap">
+            <span style="font-size:10px;font-weight:750;color:var(--muted)">PROFILE:</span>
+            <select id="activeProfileSelect" class="profile-select" title="Active member profile"></select>
+            <button id="manageProfilesBtn" class="profile-mgmt-btn" title="Manage family members">Family 👥</button>
+        </div>
+        <div id="profileBadge" class="profile-badge"></div>
+        <button id="changeProfile" class="change-profile">Reset</button>
+    </div>
+</header>
+
+<main class="app">
+
+<section id="onboarding">
+    <div class="onboarding-card">
+        <div class="onboarding-badge">PERSONALIZED FOOD INTELLIGENCE</div>
+        <h1 class="onboarding-title">Let's make FoodLens personal.</h1>
+        <p class="onboarding-description">
+            Tell FoodLens a little about yourself. Your profile helps turn a food label
+            into information that is easier to understand in your own context.
+        </p>
+
+        <div class="profile-grid">
+            <div class="field full">
+                <label>YOUR NAME</label>
+                <input id="name" type="text" placeholder="e.g. Himesh" autocomplete="name">
+            </div>
+            <div class="field">
+                <label>AGE</label>
+                <input id="age" type="number" min="1" max="120" placeholder="Age">
+            </div>
+            <div class="field">
+                <label>SEX</label>
+                <select id="sex">
+                    <option value="">Select</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>HEIGHT (CM)</label>
+                <input id="height" type="number" min="1" max="250" placeholder="Height">
+            </div>
+            <div class="field">
+                <label>WEIGHT (KG)</label>
+                <input id="weight" type="number" min="1" max="300" step="0.1" placeholder="Weight">
+            </div>
+            <div class="field">
+                <label>ACTIVITY LEVEL</label>
+                <select id="activity">
+                    <option value="">Select</option>
+                    <option value="sedentary">Sedentary</option>
+                    <option value="light">Lightly active</option>
+                    <option value="moderate">Moderately active</option>
+                    <option value="active">Active</option>
+                    <option value="very_active">Very active</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>PRIMARY GOAL</label>
+                <select id="goal">
+                    <option value="">Select</option>
+                    <option value="maintain_weight">Maintain weight</option>
+                    <option value="lose_weight">Lose weight</option>
+                    <option value="gain_weight">Gain weight</option>
+                    <option value="build_muscle">Build muscle</option>
+                    <option value="general_health">General health</option>
+                </select>
+            </div>
+        </div>
+
+        <button id="createProfile" class="primary-button">Create my FoodLens profile</button>
+        <div id="profileStatus" class="form-note">Your profile is used to personalize FoodLens analysis.</div>
+    </div>
+</section>
+
+<section id="productApp">
+
+    <div id="homeDashboard" class="home-dashboard">
+        <div class="welcome-card">
+            <div>
+                <div class="welcome-label">YOUR FOODLENS</div>
+                <div id="welcomeTitle" class="welcome-title">Welcome back</div>
+                <div class="welcome-description">Your food analysis, personalized to your profile.</div>
+            </div>
+            <div class="welcome-profile">
+                <div class="welcome-profile-title">CURRENT PROFILE</div>
+                <div id="welcomeProfile" class="welcome-profile-value">Personalized profile</div>
+            </div>
+        </div>
+
+        <div class="home-actions">
+            <button id="homeScanButton" class="home-action primary">
+                <div class="home-action-icon">+</div>
+                <div class="home-action-title">Scan Food</div>
+                <div class="home-action-description">Analyze barcode or upload food label.</div>
+            </button>
+            <button id="recentButton" class="home-action">
+                <div class="home-action-icon">↺</div>
+                <div class="home-action-title">Recent Scans</div>
+                <div class="home-action-description">Search, replay, and manage scan history.</div>
+            </button>
+            <button id="savedFoodsButton" class="home-action">
+                <div class="home-action-icon">★</div>
+                <div class="home-action-title">Saved Foods</div>
+                <div class="home-action-description">Your favorite products & comparisons.</div>
+            </button>
+            <button id="compareButton" class="home-action">
+                <div class="home-action-icon">⇄</div>
+                <div class="home-action-title">Compare Foods</div>
+                <div class="home-action-description">Side-by-side nutrition & allergen diffs.</div>
+            </button>
+        </div>
+
+        <!-- Dashboard Subviews -->
+        <div id="historySubview" class="subview">
+            <div class="subview-header">
+                <div>
+                    <div class="subview-title">Scan History</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px">Review past scans, replay analysis, or clean up your logs.</div>
+                </div>
+                <div class="subview-actions">
+                    <input id="historySearchInput" class="subview-search" type="text" placeholder="Search product or brand…">
+                    <select id="historyFilterSelect" class="subview-filter">
+                        <option value="">All Scans</option>
+                        <option value="barcode">Barcode only</option>
+                        <option value="image">Image scans only</option>
+                    </select>
+                </div>
+            </div>
+            <div id="historyList" class="cards-list">
+                <div class="empty-history">
+                    <div class="empty-history-icon">🔍</div>
+                    <div class="empty-history-title">No scans yet</div>
+                    <div class="empty-history-description">Scan a food label or enter a barcode to see insights here.</div>
+                    <button id="emptyScanButton" class="home-scan-button">Scan food</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="savedFoodsSubview" class="subview">
+            <div class="subview-header">
+                <div>
+                    <div class="subview-title">Saved Foods & Favorites</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px">Foods you saved for quick reference and comparison.</div>
+                </div>
+            </div>
+            <div id="savedFoodsList" class="cards-list"></div>
+        </div>
+
+        <div id="compareSubview" class="subview">
+            <div class="subview-header">
+                <div>
+                    <div class="subview-title">Product Comparison</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px">Compare nutritional density per 100g and serving with clear factual differences.</div>
+                </div>
+                <div class="subview-actions">
+                    <button id="runCompareBtn" class="btn-sm primary">Refresh Comparison</button>
+                </div>
+            </div>
+            <div id="compareContent">
+                <div class="empty">Select foods from your Scan History or Saved Foods to compare.</div>
+            </div>
+        </div>
+
+        <div class="home-section">
+            <div class="home-section-title">Your active profile</div>
+            <div class="home-section-subtitle">FoodLens uses this profile's specific metrics, dietary preferences, and allergens.</div>
+            <div id="profileOverview" class="profile-overview"></div>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-badge">AI FOOD INTELLIGENCE</div>
+        <h1>Know your food <span>before you eat it.</span></h1>
+        <p>
+            FoodLens turns a food label into simple nutrition, ingredient and consumption
+            insights personalized to the person eating it.
+        </p>
+    </section>
+
+    <section id="scannerSection" class="scanner">
+        <div class="scanner-title">Analyze a food</div>
+        <div class="scanner-subtitle">Scan a barcode or upload a nutrition label.</div>
+
+        <!-- Scan method toggle -->
+        <div class="scan-method-toggle" style="margin-top:18px">
+            <button id="methodBarcodeBtn" class="scan-method-btn active" onclick="setScanMethod('barcode')">
+                ⬛ Scan Barcode
+            </button>
+            <button id="methodUploadBtn" class="scan-method-btn" onclick="setScanMethod('upload')">
+                ↑ Upload Food Label
+            </button>
+        </div>
+
+        <!-- ===== BARCODE PANEL ===== -->
+        <div id="barcodePanel" class="barcode-panel" style="display:block">
+
+            <!-- Camera scanner -->
+            <div id="barcodeVideoWrap" class="barcode-video-wrap" style="display:none">
+                <video id="barcodeVideo" autoplay playsinline muted></video>
+                <div class="scanner-overlay">
+                    <div class="scanner-frame-box"></div>
+                </div>
+            </div>
+
+            <div id="barcodeStatusMsg" class="barcode-status-msg"></div>
+
+            <button id="startBarcodeBtn" class="analyze-button" style="margin-top:0">
+                📷 Open Camera Scanner
+            </button>
+            <button id="stopBarcodeBtn" class="barcode-stop-btn" style="display:none;margin-top:8px">
+                Stop Camera
+            </button>
+
+            <!-- Manual fallback -->
+            <div class="manual-fallback-label">Can't use the camera? Enter the barcode manually.</div>
+            <div class="barcode-manual-row">
+                <input id="manualBarcode" type="text" inputmode="numeric" placeholder="Enter barcode number">
+                <button id="lookupBarcodeBtn">Find Product</button>
+            </div>
+
+            <!-- Consumption inputs (shared with the analyze call) -->
+            <div class="scan-grid" style="margin-top:16px">
+                <div class="field">
+                    <label>PACKS PURCHASED</label>
+                    <input id="barcodePacks" type="number" value="1" min="0.1" step="0.1">
+                </div>
+                <div class="field">
+                    <label>SERVINGS / DAY</label>
+                    <input id="barcodeServings" type="number" value="1" min="0.1" step="0.1">
+                </div>
+            </div>
+
+            <!-- Product preview -->
+            <div id="barcodeProductPreview" class="barcode-product-preview">
+                <div class="product-preview-inner">
+                    <div id="productImgWrap"></div>
+                    <div class="product-preview-body">
+                        <div id="previewBrand" class="product-preview-brand"></div>
+                        <div id="previewName" class="product-preview-name"></div>
+                        <div id="previewMeta" class="product-preview-meta"></div>
+                        <div id="previewBarcode" class="product-preview-barcode"></div>
+                        <div id="previewNutrition" class="product-preview-nutrition"></div>
+                        <div style="display:flex;gap:8px;margin-top:4px">
+                            <button id="barcodeAnalyzeBtn" class="barcode-analyze-btn" style="flex:1">
+                                Analyze with FoodLens
+                            </button>
+                            <button id="barcodePreviewCompareBtn" style="padding:13px 14px;border-radius:13px;border:1.5px solid var(--primary);background:transparent;color:var(--primary-dark);font-weight:750;font-size:12px;white-space:nowrap;cursor:pointer">
+                                ⇄ Compare
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product not found -->
+            <div id="productNotFound" class="product-not-found">
+                <div class="pnf-title">Product not found in the product database.</div>
+                <div class="pnf-msg">
+                    This barcode was not found in Open Food Facts.<br>
+                    You can scan the nutrition label instead.
+                </div>
+                <button class="pnf-switch" onclick="setScanMethod('upload')">
+                    Scan nutrition label instead
+                </button>
+            </div>
+
+            <div id="barcodeStatus" style="display:none;margin-top:12px;padding:11px;border-radius:10px;font-size:11px"></div>
+        </div>
+
+        <!-- ===== UPLOAD PANEL ===== -->
+        <div id="uploadPanel" style="display:none">
+            <div class="scan-grid">
+                <div class="field">
+                    <label>PACKS PURCHASED</label>
+                    <input id="packs" type="number" value="1" min="0.1" step="0.1">
+                </div>
+                <div class="field">
+                    <label>SERVINGS / DAY</label>
+                    <input id="servings" type="number" value="1" min="0.1" step="0.1">
+                </div>
+
+                <label class="upload" for="foodImage">
+                    <div>
+                        <div class="upload-icon">↑</div>
+                        <div class="upload-title">Upload food label</div>
+                        <div class="upload-description">JPG, PNG or WEBP</div>
+                        <input id="foodImage" type="file" accept="image/*">
+                        <div id="fileName"></div>
+                    </div>
+                </label>
+
+                <button id="analyze" class="analyze-button">Analyze with FoodLens</button>
+            </div>
+            <div id="status"></div>
+        </div>
+
+    </section>
+
+    <div id="results">
+        <div class="result-toolbar">
+            <button id="backHomeButton" class="back-button">← Back to home</button>
+            <button id="newScanButton" class="new-scan-button">Scan another food</button>
+        </div>
+
+        <div class="result-heading">Your FoodLens result</div>
+        <div class="result-subheading">Here is what this food means for you — starting with the numbers that matter most.</div>
+
+        <!-- Allergen / Dietary Alert Banner -->
+        <div id="allergenBanner" style="display:none;margin-top:20px"></div>
+
+        <!-- Result Quick Actions (Favorites, Log, Report) -->
+        <div class="result-actions-bar">
+            <button id="saveFoodBtn" class="btn-sm">★ Save to Favorites</button>
+            <button id="addToCompareBtn" class="btn-sm">⇄ Add to Compare</button>
+            <button id="logConsumptionBtn" class="btn-sm">🍽 Log to Daily Intake</button>
+            <button id="reportFeedbackBtn" class="btn-sm">🚩 Report Inaccurate Data</button>
+        </div>
+
+        <!-- Compare Tray (shown when items are queued) -->
+        <div id="compareTray" style="display:none;margin-top:10px;padding:12px 16px;background:var(--primary-soft);border:1px solid var(--primary);border-radius:14px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="font-size:11px;font-weight:800;color:var(--primary-dark)">⇄ Compare tray:</span>
+                <span id="compareTrayItems" style="font-size:11px;color:var(--primary-dark)"></span>
+            </div>
+            <div style="display:flex;gap:8px">
+                <button onclick="goToCompare()" style="padding:6px 12px;border-radius:9px;border:0;background:var(--primary);color:#fff;font-size:11px;font-weight:750;cursor:pointer">View Comparison</button>
+                <button onclick="clearComparisonTray()" style="padding:6px 12px;border-radius:9px;border:1px solid var(--primary);background:transparent;color:var(--primary-dark);font-size:11px;font-weight:750;cursor:pointer">Clear</button>
+            </div>
+        </div>
+
+        <section class="section">
+            <div id="foodSummary"></div>
+        </section>
+
+        <!-- Confidence & Provenance Badge -->
+        <div id="provenanceCard" class="provenance-card"></div>
+
+        <!-- "Why?" Explainability Section -->
+        <section class="section" id="whySectionWrap" style="display:none">
+            <div class="why-section">
+                <div class="why-header" onclick="toggleWhyAccordion()">
+                    <div class="why-header-title">
+                        <span>🔍 Why? Understanding These Results</span>
+                        <span id="whyBadge" class="why-badge">0 insights</span>
+                    </div>
+                    <span id="whyToggleIcon" style="font-size:12px;color:var(--muted)">▼</span>
+                </div>
+                <div id="whyBody" class="why-body" style="display:block"></div>
+            </div>
+        </section>
+
+        <!-- Alternatives by Criteria Section -->
+        <section class="section" id="alternativesSectionWrap" style="display:none">
+            <div class="section-title">Alternatives by target criteria</div>
+            <div class="section-subtitle">FoodLens doesn't assign a universal health score. It identifies alternatives satisfying explicit criteria (≥20% less sugar, ≥25% less saturated fat/sodium, or ≥5g more protein per 100g) filtered for your allergens and dietary preferences.</div>
+            <div id="alternativesGrid" class="alt-grid"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Food assessment</div>
+            <div class="section-subtitle">A simple profile-based screening view.</div>
+            <div id="assessment" class="assessment"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">What does one serving mean for you?</div>
+            <div class="section-subtitle">This is the useful part: see how much of your configured daily reference one serving uses.</div>
+            <div id="referenceChart" class="reference-card"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Nutrition at a glance</div>
+            <div class="section-subtitle">The actual amounts detected from the label, per serving.</div>
+            <div id="nutrition" class="stats"></div>
+        </section>
+        <section class="section">
+            <div class="section-title">One serving vs the whole pack</div>
+            <div class="section-subtitle">Because the label's serving size and what you actually eat can be very different.</div>
+            <div id="servingCompare" class="compare-card"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">What should you notice?</div>
+            <div class="section-subtitle">Short explanations instead of a wall of nutrition terms.</div>
+            <div id="simpleInsights" class="insight-grid"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">If you eat it regularly</div>
+            <div class="section-subtitle">Based on the number of servings per day you entered.</div>
+            <div id="consumption" class="consumption"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Ingredients</div>
+            <div class="section-subtitle">What FoodLens could identify from the ingredient panel.</div>
+            <div id="ingredients" class="ingredient-list"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Ingredient evidence</div>
+            <div class="section-subtitle">More detail for additives or ingredients that have supporting reference data.</div>
+            <div id="evidence" class="evidence-grid"></div>
+        </section>
+
+        <div class="simple-note">
+            FoodLens explains label data and configured reference values. It is not a medical diagnosis,
+            and a nutrient percentage should not be interpreted as a guarantee that a food is harmful or safe.
+        </div>
+    </div>
+</section>
+
+<!-- Family Profile Modal -->
+<div id="familyModal" class="modal-overlay">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeFamilyModal()">✕</button>
+        <div class="modal-title">Family & Household Profiles</div>
+        <div class="modal-subtitle">Switch or add profiles for your child, partner, or family member with their own allergens and dietary goals.</div>
+        
+        <div style="margin-top:18px">
+            <div style="font-size:12px;font-weight:800;color:var(--text);margin-bottom:10px">Existing Profiles</div>
+            <div id="familyProfilesList" class="cards-list"></div>
+        </div>
+
+        <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:18px">
+            <div style="font-size:13px;font-weight:800;color:var(--text)">Add a Family Member</div>
+            <div class="profile-grid" style="margin-top:12px">
+                <div class="field full">
+                    <label>NAME</label>
+                    <input id="famName" type="text" placeholder="e.g. Leo">
+                </div>
+                <div class="field">
+                    <label>AGE</label>
+                    <input id="famAge" type="number" min="1" max="120" placeholder="e.g. 7">
+                </div>
+                <div class="field">
+                    <label>SEX</label>
+                    <select id="famSex">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>HEIGHT (CM)</label>
+                    <input id="famHeight" type="number" min="30" max="250" placeholder="120">
+                </div>
+                <div class="field">
+                    <label>WEIGHT (KG)</label>
+                    <input id="famWeight" type="number" min="2" max="300" placeholder="25">
+                </div>
+                <div class="field">
+                    <label>ACTIVITY</label>
+                    <select id="famActivity">
+                        <option value="sedentary">Sedentary</option>
+                        <option value="light">Lightly active</option>
+                        <option value="moderate" selected>Moderately active</option>
+                        <option value="active">Active</option>
+                        <option value="very_active">Very active</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>PRIMARY GOAL</label>
+                    <select id="famGoal">
+                        <option value="general_health" selected>General health</option>
+                        <option value="maintain_weight">Maintain weight</option>
+                        <option value="lose_weight">Lose weight</option>
+                        <option value="build_muscle">Build muscle</option>
+                    </select>
+                </div>
+                <div class="field full">
+                    <label>ALLERGENS (Select all that apply)</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;font-size:11px">
+                        <label><input type="checkbox" name="famAllergen" value="milk"> Milk / Dairy</label>
+                        <label><input type="checkbox" name="famAllergen" value="peanuts"> Peanuts</label>
+                        <label><input type="checkbox" name="famAllergen" value="tree_nuts"> Tree Nuts</label>
+                        <label><input type="checkbox" name="famAllergen" value="soy"> Soy</label>
+                        <label><input type="checkbox" name="famAllergen" value="gluten"> Gluten / Wheat</label>
+                        <label><input type="checkbox" name="famAllergen" value="eggs"> Eggs</label>
+                        <label><input type="checkbox" name="famAllergen" value="fish"> Fish</label>
+                        <label><input type="checkbox" name="famAllergen" value="shellfish"> Shellfish</label>
+                        <label><input type="checkbox" name="famAllergen" value="sesame"> Sesame</label>
+                    </div>
+                </div>
+                <div class="field full">
+                    <label>DIETARY PREFERENCE</label>
+                    <div style="display:flex;gap:16px;margin-top:4px;font-size:11px">
+                        <label><input type="checkbox" name="famDietary" value="vegetarian"> Vegetarian</label>
+                        <label><input type="checkbox" name="famDietary" value="vegan"> Vegan</label>
+                    </div>
+                </div>
+            </div>
+            <button id="addFamilyMemberBtn" class="primary-button" style="margin-top:14px">Save Family Member</button>
+            <div id="famStatus" class="form-note"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Feedback Modal -->
+<div id="feedbackModal" class="modal-overlay">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeFeedbackModal()">✕</button>
+        <div class="modal-title">Report Data Correction</div>
+        <div class="modal-subtitle">Help improve food accuracy. If nutrition or ingredients differ from your packaging, let us know.</div>
+        <div class="profile-grid" style="margin-top:14px">
+            <div class="field full">
+                <label>REPORT TYPE</label>
+                <select id="fbReportType">
+                    <option value="incorrect_nutrition">Incorrect nutrition numbers</option>
+                    <option value="missing_ingredients">Missing / incomplete ingredients</option>
+                    <option value="unrecognized_allergen">Unrecognized allergen or additive</option>
+                    <option value="bad_ocr">Blurred or poor photo recognition</option>
+                    <option value="other">Other issue</option>
+                </select>
+            </div>
+            <div class="field full">
+                <label>PRODUCT NAME</label>
+                <input id="fbProductName" type="text" readonly>
+            </div>
+            <div class="field full">
+                <label>CORRECTION NOTES / ACTUAL PACKAGING DETAILS</label>
+                <textarea id="fbNotes" rows="4" style="width:100%;border:1px solid #d0d5dd;border-radius:12px;padding:10px;font:inherit;outline:none" placeholder="e.g. Sugar is 12g on package, detected as 21g..."></textarea>
+            </div>
+        </div>
+        <button id="submitFeedbackBtn" class="primary-button" style="margin-top:14px">Submit Correction</button>
+        <div id="fbStatus" class="form-note"></div>
+    </div>
+</div>
+</main>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+const USERS_API = `${API_BASE}/api/users/`;
+const SCAN_API = `${API_BASE}/api/scans/upload`;
+const SAVED_FOODS_API = `${API_BASE}/api/saved-foods`;
+const PRODUCTS_API = `${API_BASE}/api/products`;
+const CONSUMPTION_API = `${API_BASE}/api/consumption`;
+const FEEDBACK_API = `${API_BASE}/api/feedback`;
+
+const STORED_USER_ID = "foodlens_user_id";
+const STORED_USER_NAME = "foodlens_user_name";
+const STORED_ACTIVE_PROFILE_ID = "foodlens_active_profile_id";
+
+const onboarding = document.getElementById("onboarding");
+const productApp = document.getElementById("productApp");
+const profileArea = document.getElementById("profileArea");
+const homeDashboard = document.getElementById("homeDashboard");
+const scannerSection = document.getElementById("scannerSection");
+const results = document.getElementById("results");
+
+let lastScanData = null;
+let localProfile = null;
+let userProfilesList = [];
+let activeProfileId = localStorage.getItem(STORED_ACTIVE_PROFILE_ID) || null;
+let compareProductList = [];
+
+function escapeHtml(value){
+    if(value === null || value === undefined) return "";
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+function num(value){
+    if(value === null || value === undefined || Number.isNaN(Number(value))) return "—";
+    const n = Number(value);
+    return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.00$/,"");
+}
+function nlabel(key){
+    return ({
+        energy_kcal:"Energy",
+        protein_g:"Protein",
+        carbohydrates_g:"Carbohydrates",
+        total_sugar_g:"Total sugar",
+        added_sugar_g:"Added sugar",
+        fat_g:"Fat",
+        saturated_fat_g:"Saturated fat",
+        trans_fat_g:"Trans fat",
+        fiber_g:"Fibre",
+        sodium_mg:"Sodium"
+    })[key] || key;
+}
+function nunit(key){
+    if(key === "energy_kcal") return "kcal";
+    if(key === "sodium_mg") return "mg";
+    return "g";
+}
+function formatGoal(goal){
+    return ({
+        maintain_weight:"Maintain weight",
+        lose_weight:"Lose weight",
+        gain_weight:"Gain weight",
+        build_muscle:"Build muscle",
+        general_health:"General health"
+    })[goal] || goal || "Not set";
+}
+function formatActivity(value){
+    return ({
+        sedentary:"Sedentary",
+        light:"Lightly active",
+        moderate:"Moderately active",
+        active:"Active",
+        very_active:"Very active"
+    })[value] || value || "Not set";
+}
+
+function showProductApp(){
+    onboarding.style.display = "none";
+    productApp.style.display = "block";
+    profileArea.style.display = "flex";
+    loadHomeDashboard();
+}
+function openScanner(){
+    homeDashboard.style.display = "none";
+    results.style.display = "none";
+    scannerSection.style.display = "block";
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+function showHome(){
+    scannerSection.style.display = "none";
+    results.style.display = "none";
+    homeDashboard.style.display = "block";
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+function startNewScan(){
+    scannerSection.style.display = "block";
+    results.style.display = "none";
+    homeDashboard.style.display = "none";
+    document.getElementById("foodImage").value = "";
+    document.getElementById("fileName").textContent = "";
+    document.getElementById("status").style.display = "none";
+    const prev = document.getElementById("barcodeProductPreview");
+    if(prev) prev.style.display = "none";
+    const pnf = document.getElementById("productNotFound");
+    if(pnf) pnf.style.display = "none";
+    const bmsg = document.getElementById("barcodeStatusMsg");
+    if(bmsg) bmsg.textContent = "";
+    const mb = document.getElementById("manualBarcode");
+    if(mb) mb.value = "";
+    if(typeof stopBarcodeScanner === "function") stopBarcodeScanner();
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.getElementById("homeScanButton").addEventListener("click",openScanner);
+document.getElementById("emptyScanButton")?.addEventListener("click",openScanner);
+document.getElementById("backHomeButton").addEventListener("click",showHome);
+document.getElementById("newScanButton").addEventListener("click",startNewScan);
+
+function showSubview(viewId){
+    document.getElementById("historySubview").style.display = "none";
+    document.getElementById("savedFoodsSubview").style.display = "none";
+    document.getElementById("compareSubview").style.display = "none";
+    if(viewId){
+        const target = document.getElementById(viewId);
+        if(target) {
+            target.style.display = "block";
+            target.scrollIntoView({behavior:"smooth"});
+        }
+    }
+}
+
+document.getElementById("recentButton").addEventListener("click", () => {
+    showSubview("historySubview");
+    loadHistoryList();
+});
+
+document.getElementById("savedFoodsButton").addEventListener("click", () => {
+    showSubview("savedFoodsSubview");
+    loadSavedFoodsList();
+});
+
+document.getElementById("compareButton").addEventListener("click", () => {
+    showSubview("compareSubview");
+    renderComparisonScreen();
+});
+
+async function loadFamilyProfiles(){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    if(!userId) return;
+    try{
+        const res = await fetch(`${USERS_API}${encodeURIComponent(userId)}/profiles`);
+        if(res.ok){
+            const profileData = await res.json();
+            userProfilesList = profileData.profiles || [];
+            const select = document.getElementById("activeProfileSelect");
+            select.innerHTML = "";
+            userProfilesList.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.age}y${p.is_primary ? " · Primary" : ""})`;
+                select.appendChild(opt);
+            });
+            if(activeProfileId && userProfilesList.some(p => String(p.id) === String(activeProfileId))){
+                select.value = activeProfileId;
+            }else if(userProfilesList.length > 0){
+                activeProfileId = userProfilesList[0].id;
+                select.value = activeProfileId;
+                localStorage.setItem(STORED_ACTIVE_PROFILE_ID, activeProfileId);
+            }
+        }
+    }catch(err){
+        console.warn("Could not load family profiles:", err);
+    }
+}
+
+document.getElementById("activeProfileSelect").addEventListener("change", function(){
+    activeProfileId = this.value;
+    localStorage.setItem(STORED_ACTIVE_PROFILE_ID, activeProfileId);
+    loadHomeDashboard();
+});
+
+document.getElementById("manageProfilesBtn").addEventListener("click", openFamilyModal);
+
+function openFamilyModal(){
+    const modal = document.getElementById("familyModal");
+    const list = document.getElementById("familyProfilesList");
+    modal.classList.add("active");
+    list.innerHTML = userProfilesList.map(p => `
+        <div class="item-card">
+            <div class="item-card-left">
+                <div class="item-card-thumb">${p.age < 18 ? "🧒" : "👤"}</div>
+                <div class="item-card-details">
+                    <div class="item-card-brand">${p.is_primary ? "PRIMARY ACCOUNT" : "FAMILY MEMBER"}</div>
+                    <div class="item-card-name">${escapeHtml(p.name)} (${p.age} yrs, ${p.sex})</div>
+                    <div class="item-card-meta">
+                        Goal: ${escapeHtml(formatGoal(p.goal))} · 
+                        ${p.allergens && p.allergens.length ? `Allergens: ${escapeHtml(p.allergens.join(", "))}` : "No allergens"}
+                        ${p.dietary_preferences && p.dietary_preferences.length ? ` · Diets: ${escapeHtml(p.dietary_preferences.join(", "))}` : ""}
+                    </div>
+                </div>
+            </div>
+            <div class="item-card-actions">
+                ${!p.is_primary ? `<button class="btn-sm danger" onclick="deleteFamilyProfile(${p.id})">Delete</button>` : `<span class="badge" style="font-size:9px;color:var(--muted)">Primary</span>`}
+            </div>
+        </div>
+    `).join("") || `<div class="empty">No family profiles added yet.</div>`;
+}
+
+function closeFamilyModal(){
+    document.getElementById("familyModal").classList.remove("active");
+}
+
+async function deleteFamilyProfile(profileId){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    showConfirm("Delete this family member profile?", async () => {
+        try{
+            const res = await fetch(`${USERS_API}${encodeURIComponent(userId)}/profiles/${encodeURIComponent(profileId)}`, {method:"DELETE"});
+            if(res.ok){
+                await loadFamilyProfiles();
+                openFamilyModal();
+                loadHomeDashboard();
+                showToast("Profile deleted.", "success");
+            } else {
+                showToast("Failed to delete profile.", "error");
+            }
+        }catch(e){
+            showToast("Failed to delete profile.", "error");
+        }
+    });
+}
+
+document.getElementById("addFamilyMemberBtn").addEventListener("click", async function(){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    const btn = this;
+    const status = document.getElementById("famStatus");
+    const name = document.getElementById("famName").value.trim();
+    const age = Number(document.getElementById("famAge").value);
+    const sex = document.getElementById("famSex").value;
+    const height = Number(document.getElementById("famHeight").value);
+    const weight = Number(document.getElementById("famWeight").value);
+    const activity = document.getElementById("famActivity").value;
+    const goal = document.getElementById("famGoal").value;
+
+    const allergens = Array.from(document.querySelectorAll("input[name='famAllergen']:checked")).map(c => c.value);
+    const dietary = Array.from(document.querySelectorAll("input[name='famDietary']:checked")).map(c => c.value);
+
+    if(!name || !age || !height || !weight){
+        status.style.color = "#b42318";
+        status.textContent = "Please fill in all member fields.";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try{
+        const res = await fetch(`${USERS_API}${encodeURIComponent(userId)}/profiles`, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                name, age, sex, height_cm: height, weight_kg: weight,
+                activity_level: activity, goal,
+                allergens, dietary_preferences: dietary
+            })
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.detail || "Failed to create profile");
+        
+        status.style.color = "#027a48";
+        status.textContent = "Profile saved successfully!";
+        await loadFamilyProfiles();
+        openFamilyModal();
+        // Clear inputs
+        document.getElementById("famName").value = "";
+        document.getElementById("famAge").value = "";
+        document.getElementById("famHeight").value = "";
+        document.getElementById("famWeight").value = "";
+        document.querySelectorAll("input[name='famAllergen']:checked").forEach(c => c.checked = false);
+        document.querySelectorAll("input[name='famDietary']:checked").forEach(c => c.checked = false);
+    }catch(e){
+        status.style.color = "#b42318";
+        status.textContent = e.message || "Could not save profile.";
+    }finally{
+        btn.disabled = false;
+        btn.textContent = "Save Family Member";
+    }
+});
+
+async function loadHomeDashboard(){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    const name = localStorage.getItem(STORED_USER_NAME) || "there";
+
+    document.getElementById("welcomeTitle").textContent = `Welcome back, ${name}`;
+    document.getElementById("welcomeProfile").textContent = "Loading active profile…";
+
+    await loadFamilyProfiles();
+
+    let activeProf = userProfilesList.find(p => String(p.id) === String(activeProfileId));
+    if(!activeProf && userProfilesList.length > 0) activeProf = userProfilesList[0];
+
+    const overview = document.getElementById("profileOverview");
+    const pBadge = document.getElementById("profileBadge");
+
+    if(activeProf){
+        document.getElementById("welcomeProfile").textContent =
+            `${activeProf.name} (${activeProf.age < 18 ? "Child profile" : "Adult"})`;
+        pBadge.textContent = activeProf.age < 18 ? "Child" : "Personalized";
+
+        const allgStr = activeProf.allergens && activeProf.allergens.length ? activeProf.allergens.join(", ") : "None";
+        const dietStr = activeProf.dietary_preferences && activeProf.dietary_preferences.length ? activeProf.dietary_preferences.join(", ") : "None";
+
+        overview.innerHTML = `
+            <div class="profile-stat">
+                <div class="profile-stat-label">AGE / WEIGHT</div>
+                <div class="profile-stat-value">${num(activeProf.age)} yrs · ${num(activeProf.weight_kg)} kg</div>
+            </div>
+            <div class="profile-stat">
+                <div class="profile-stat-label">GOAL</div>
+                <div class="profile-stat-value">${escapeHtml(formatGoal(activeProf.goal))}</div>
+            </div>
+            <div class="profile-stat">
+                <div class="profile-stat-label">ALLERGENS</div>
+                <div class="profile-stat-value" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(allgStr)}</div>
+            </div>
+            <div class="profile-stat">
+                <div class="profile-stat-label">DIET PREF</div>
+                <div class="profile-stat-value" style="font-size:12px">${escapeHtml(dietStr)}</div>
+            </div>
+        `;
+    }else{
+        document.getElementById("welcomeProfile").textContent = "Personalized profile";
+        overview.innerHTML = `
+            <div class="profile-stat"><div class="profile-stat-label">PROFILE</div><div class="profile-stat-value">Active</div></div>
+            <div class="profile-stat"><div class="profile-stat-label">FOOD ANALYSIS</div><div class="profile-stat-value">AI powered</div></div>
+        `;
+    }
+}
+
+document.getElementById("changeProfile").addEventListener("click",()=>{
+    localStorage.removeItem(STORED_USER_ID);
+    localStorage.removeItem(STORED_USER_NAME);
+    localStorage.removeItem(STORED_ACTIVE_PROFILE_ID);
+    localProfile = null;
+    userProfilesList = [];
+    activeProfileId = null;
+    productApp.style.display = "none";
+    onboarding.style.display = "block";
+    profileArea.style.display = "none";
+    results.style.display = "none";
+    scannerSection.style.display = "none";
+});
+
+document.getElementById("createProfile").addEventListener("click",async function(){
+    const button = this;
+    const status = document.getElementById("profileStatus");
+
+    const name = document.getElementById("name").value.trim();
+    const age = Number(document.getElementById("age").value);
+    const sex = document.getElementById("sex").value;
+    const height = Number(document.getElementById("height").value);
+    const weight = Number(document.getElementById("weight").value);
+    const activity = document.getElementById("activity").value;
+    const goal = document.getElementById("goal").value;
+
+    if(!name || !age || !sex || !height || !weight || !activity || !goal){
+        status.style.color = "#b42318";
+        status.textContent = "Please complete your profile.";
+        return;
+    }
+    if(age < 1 || age > 120){
+        status.style.color = "#b42318";
+        status.textContent = "Please enter a valid age.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating profile…";
+    status.style.color = "#5148e5";
+    status.textContent = "Setting up your personalized FoodLens profile…";
+
+    try{
+        const response = await fetch(USERS_API,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                name,age,sex,height_cm:height,weight_kg:weight,
+                activity_level:activity,goal
+            })
+        });
+
+        const data = await response.json();
+        if(!response.ok) throw new Error(data.detail || "Unable to create profile.");
+
+        localStorage.setItem(STORED_USER_ID,data.user_id);
+        localStorage.setItem(STORED_USER_NAME,name);
+
+        localProfile = {
+            id:data.user_id,name,age,sex,height_cm:height,weight_kg:weight,
+            activity_level:activity,goal
+        };
+
+        showProductApp();
+    }catch(error){
+        console.error(error);
+        status.style.color = "#b42318";
+        status.textContent = error.message || "Unable to create profile.";
+    }finally{
+        button.disabled = false;
+        button.textContent = "Create my FoodLens profile";
+    }
+});
+
+document.getElementById("foodImage").addEventListener("change",function(){
+    document.getElementById("fileName").textContent =
+        this.files.length ? this.files[0].name : "";
+});
+
+/* ---------- RESULT RENDERING ---------- */
+
+function renderFoodSummary(data){
+    const nutrition = data.nutrition || {};
+    const ps = nutrition.per_serving || {};
+    const p100 = nutrition.per_100g || {};
+    const serving = nutrition.serving_size_g;
+    const hasServing = serving !== null && serving !== undefined && Number(serving) > 0;
+    const spp = nutrition.servings_per_pack;
+    const product = data.product || {};
+    const productName = product.name || "";
+    const brand = product.brand || "";
+
+    const productHeader = (productName || brand) ? `
+        <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.15)">
+            ${brand ? `<div style="font-size:10px;font-weight:800;color:rgba(255,255,255,.6);letter-spacing:.6px;text-transform:uppercase">${escapeHtml(brand)}</div>` : ""}
+            ${productName ? `<div style="font-size:18px;font-weight:850;letter-spacing:-.3px;color:#fff">${escapeHtml(productName)}</div>` : ""}
+        </div>
+    ` : "";
+
+    const hasEnergyPerServing = ps.energy_kcal !== null && ps.energy_kcal !== undefined;
+    const hasEnergy100 = p100.energy_kcal !== null && p100.energy_kcal !== undefined;
+
+    let energyTitle = "— kcal";
+    let summaryText = "";
+
+    if (hasServing && hasEnergyPerServing) {
+        energyTitle = `${num(ps.energy_kcal)} kcal`;
+        summaryText = `That's the energy in one ${num(serving)} g serving. FoodLens will now show how this serving fits into your configured daily references.`;
+    } else if (!hasServing && hasEnergy100) {
+        energyTitle = `${num(p100.energy_kcal)} kcal`;
+        summaryText = `Energy is reported per 100 g (${num(p100.energy_kcal)} kcal). Serving size is unavailable on this label, so 100 g is not assumed to be a serving.`;
+    } else {
+        summaryText = `Energy information was not reported on the packaging.`;
+    }
+
+    document.getElementById("foodSummary").innerHTML = `
+        <div class="food-summary">
+            <div>
+                ${productHeader}
+                <div class="summary-kicker">YOUR FOOD AT A GLANCE</div>
+                <div class="summary-title">${energyTitle}</div>
+                <div class="summary-text">${summaryText}</div>
+            </div>
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <div class="summary-stat-label">SERVING SIZE</div>
+                    <div class="summary-stat-value">${hasServing ? num(serving)+" g" : "Unavailable"}</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-label">SERVINGS / PACK</div>
+                    <div class="summary-stat-value">${spp ? num(spp) : "—"}</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderAssessment(data){
+    const box = document.getElementById("assessment");
+    const a = data.child_assessment;
+
+    if(!a){
+        box.innerHTML = `<div class="assessment-main"><div class="assessment-label">Assessment unavailable</div></div>`;
+        return;
+    }
+
+    if(a.applicable === false){
+        box.innerHTML = `
+            <div class="assessment-main">
+                <div class="assessment-top">
+                    <div class="assessment-status">
+                        <div class="assessment-icon green">✓</div>
+                        <div>
+                            <div class="assessment-label">No child-specific screen needed</div>
+                            <div class="assessment-summary">
+                                FoodLens is using your adult profile for the main personalized view.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="population">Adult profile</div>
+                </div>
+            </div>
+            <div class="assessment-footer">
+                This does not mean the food is automatically healthy or unhealthy. It only describes which configured profile applies.
+            </div>
+        `;
+        return;
+    }
+
+    let cls = "orange";
+    let icon = "!";
+    if(a.status === "no_major_flags"){cls="green";icon="✓";}
+    if(a.status === "high_concern"){cls="red";icon="!";}
+
+    const flags = (a.flags || []).map(flag=>`
+        <div class="flag">
+            <div class="flag-name">${escapeHtml(flag.label || nlabel(flag.nutrient))}</div>
+            <div class="flag-value">${num(flag.value)} ${escapeHtml(flag.unit || "")}</div>
+            <div class="flag-threshold">Screening threshold: ${num(flag.threshold)} ${escapeHtml(flag.unit || "")}</div>
+            <div class="flag-reason">${escapeHtml(flag.reason || "")}</div>
+        </div>
+    `).join("");
+
+    box.innerHTML = `
+        <div class="assessment-main">
+            <div class="assessment-top">
+                <div class="assessment-status">
+                    <div class="assessment-icon ${cls}">${icon}</div>
+                    <div>
+                        <div class="assessment-label">${escapeHtml(a.label || "Child assessment")}</div>
+                        <div class="assessment-summary">${escapeHtml(a.summary || "")}</div>
+                    </div>
+                </div>
+                <div class="population">Child · Age ${escapeHtml(a.age)}</div>
+            </div>
+            ${flags ? `<div class="flags">${flags}</div>` : `<div class="empty" style="margin-top:17px">No major flags were detected under the configured child screening profile.</div>`}
+        </div>
+        <div class="assessment-footer">
+            This is a nutrition-profile screening result, not a medical diagnosis or a universal declaration that a food is harmful or safe.
+        </div>
+    `;
+}
+
+function renderReferenceChart(data){
+    const box = document.getElementById("referenceChart");
+    const analysis = data.personalized_analysis || {};
+    const keys = Object.keys(analysis);
+
+    if(!keys.length){
+        box.innerHTML = `<div class="ref-empty">Personalized daily-reference data is not available for this scan.</div>`;
+        return;
+    }
+
+    const order = ["energy_kcal","protein","fiber","sodium","saturated_fat_g"];
+    const usable = keys.filter(k=>analysis[k] && Number.isFinite(Number(analysis[k].percentage)));
+    const sorted = usable.sort((a,b)=>{
+        const ia=order.indexOf(a), ib=order.indexOf(b);
+        return (ia<0?99:ia)-(ib<0?99:ib);
+    });
+
+    box.innerHTML = `
+        <div class="reference-intro">
+            <div>
+                <div class="reference-title">One serving uses this much</div>
+                <div class="reference-text">
+                    Think of 100% as the full daily reference. This shows what just one serving contributes.
+                </div>
+            </div>
+            <div class="reference-badge">YOUR PROFILE</div>
+        </div>
+        ${sorted.map(key=>{
+            const item=analysis[key];
+            const pct=Math.max(0,Number(item.percentage)||0);
+            const width=Math.min(pct,100);
+            const label=nlabel(key);
+            return `
+                <div class="ref-row">
+                    <div class="ref-head">
+                        <div class="ref-name">${escapeHtml(label)}</div>
+                        <div class="ref-numbers">${num(item.food_amount)} ${escapeHtml(item.food_unit||"")} · <strong>${num(pct)}%</strong></div>
+                    </div>
+                    <div class="ref-track"><div class="ref-fill" style="width:${width}%"></div></div>
+                    <div class="ref-note">Daily reference: ${num(item.daily_reference)} ${escapeHtml(item.daily_reference_unit||"")}</div>
+                </div>
+            `;
+        }).join("")}
+    `;
+}
+
+function renderNutrition(data){
+    const hasServing = data.nutrition?.serving_size_g !== null && data.nutrition?.serving_size_g !== undefined;
+    const values = hasServing ? (data.nutrition?.per_serving || {}) : (data.nutrition?.per_100g || {});
+    const unitSuffix = hasServing ? "per serving" : "per 100g (serving unavailable)";
+    const nutrients = [
+        "energy_kcal","protein_g","carbohydrates_g","total_sugar_g",
+        "added_sugar_g","fat_g","saturated_fat_g","trans_fat_g",
+        "fiber_g","sodium_mg"
+    ];
+
+    document.getElementById("nutrition").innerHTML = nutrients.map(key=>`
+        <div class="stat">
+            <div class="stat-label">${escapeHtml(nlabel(key))}</div>
+            <div class="stat-value">${num(values[key])}</div>
+            <div class="stat-unit">${nunit(key)} · ${unitSuffix}</div>
+        </div>
+    `).join("");
+}
+
+function renderServingCompare(data){
+    const hasServing = data.nutrition?.serving_size_g !== null && data.nutrition?.serving_size_g !== undefined;
+    const ps = data.nutrition?.per_serving || {};
+    const c = data.consumption_projection || {};
+    const total = c.total_nutrients || {};
+    const spp = c.servings_per_pack || data.nutrition?.servings_per_pack;
+
+    const rows = [
+        ["Energy","energy_kcal"],
+        ["Protein","protein_g"],
+        ["Carbohydrates","carbohydrates_g"],
+        ["Total sugar","total_sugar_g"],
+        ["Fat","fat_g"],
+        ["Saturated fat","saturated_fat_g"],
+        ["Fibre","fiber_g"],
+        ["Sodium","sodium_mg"]
+    ];
+
+    document.getElementById("servingCompare").innerHTML = `
+        <div class="compare-head">
+            <div>NUTRIENT</div>
+            <div>${hasServing ? "1 SERVING" : "1 SERVING (N/A)"}</div>
+            <div>${spp ? "WHOLE PACK" : "TOTAL"}</div>
+        </div>
+        ${rows.map(([label,key])=>`
+            <div class="compare-row">
+                <div>${label}</div>
+                <div>${hasServing && ps[key] !== null && ps[key] !== undefined ? `${num(ps[key])} ${nunit(key)}` : "Unavailable"}</div>
+                <div>${total[key] !== undefined ? `${num(total[key])} ${nunit(key)}` : (hasServing && ps[key] !== null && ps[key] !== undefined ? `${num(Number(ps[key])*Number(spp||1))} ${nunit(key)}` : "Unavailable")}</div>
+            </div>
+        `).join("")}
+    `;
+}
+
+function makeInsight(icon,title,value,message,tag){
+    return `
+        <div class="insight-card">
+            <div class="insight-icon">${icon}</div>
+            <div class="insight-title">${escapeHtml(title)}</div>
+            <div class="insight-value">${escapeHtml(value)}</div>
+            <div class="insight-message">${escapeHtml(message)}</div>
+            <div class="insight-tag">${escapeHtml(tag)}</div>
+        </div>
+    `;
+}
+
+function renderSimpleInsights(data){
+    const box=document.getElementById("simpleInsights");
+    const analysis=data.personalized_analysis || {};
+    const ps=data.nutrition?.per_serving || {};
+    const insights=data.insights?.insights || [];
+    const cards=[];
+
+    const sodium=analysis.sodium;
+    if(sodium){
+        const p=Number(sodium.percentage)||0;
+        cards.push(makeInsight(
+            "🧂","Sodium",`${num(p)}% of your daily reference`,
+            p >= 10
+                ? "One serving already uses around one-tenth or more of the configured daily sodium reference."
+                : "One serving uses a relatively small share of the configured daily sodium reference.",
+            "Look at your total day"
+        ));
+    }
+
+    const protein=analysis.protein;
+    if(protein){
+        const p=Number(protein.percentage)||0;
+        cards.push(makeInsight(
+            "💪","Protein",`${num(p)}% of your daily reference`,
+            p < 10
+                ? "This food is not a major source of protein compared with your configured daily reference."
+                : "This serving contributes a noticeable amount toward your configured protein reference.",
+            "Protein contribution"
+        ));
+    }
+
+    const fiber=analysis.fiber;
+    if(fiber){
+        const p=Number(fiber.percentage)||0;
+        cards.push(makeInsight(
+            "🌾","Fibre",`${num(p)}% of your daily reference`,
+            p < 10
+                ? "This serving adds a small amount of fibre toward your configured daily reference."
+                : "This serving makes a meaningful contribution toward your configured fibre reference.",
+            "Fibre contribution"
+        ));
+    }
+
+    const sat=ps.saturated_fat_g;
+    if(sat !== undefined){
+        cards.push(makeInsight(
+            "🧈","Saturated fat",`${num(sat)} g per serving`,
+            Number(sat) >= 4
+                ? "This is one of the numbers worth keeping in mind if you eat more than one serving."
+                : "The amount per serving is shown here so you can consider it alongside the rest of your day.",
+            "Portion matters"
+        ));
+    }
+
+    if(!cards.length && insights.length){
+        insights.slice(0,3).forEach(item=>{
+            cards.push(makeInsight(
+                "💡",nlabel(item.nutrient || "Food insight"),
+                item.message ? "See the note" : "Available",
+                item.message || "FoodLens found an additional observation.",
+                "FoodLens"
+            ));
+        });
+    }
+
+    box.innerHTML=cards.length ? cards.slice(0,4).join("") :
+        `<div class="empty">No additional simple insights are available for this scan.</div>`;
+}
+
+function renderConsumption(data){
+    const c=data.consumption_projection;
+    const box=document.getElementById("consumption");
+
+    if(!c){
+        box.innerHTML=`<div class="empty">Consumption information is unavailable.</div>`;
+        return;
+    }
+
+    const daily=c.daily_nutrients || {};
+    const total=c.total_nutrients || {};
+    const days=c.estimated_days;
+
+    box.innerHTML=`
+        <div class="consumption-grid">
+            <div class="consumption-item"><div class="consumption-label">PACKS</div><div class="consumption-value">${num(c.packs_purchased)}</div></div>
+            <div class="consumption-item"><div class="consumption-label">SERVINGS / PACK</div><div class="consumption-value">${num(c.servings_per_pack)}</div></div>
+            <div class="consumption-item"><div class="consumption-label">SERVINGS / DAY</div><div class="consumption-value">${num(c.servings_per_day)}</div></div>
+            <div class="consumption-item"><div class="consumption-label">PACK LASTS</div><div class="consumption-value">${num(days)} days</div></div>
+        </div>
+        <div class="consumption-callout">
+            If you eat <strong>${num(c.servings_per_day)} serving(s) a day</strong>,
+            that means about <strong>${num(daily.energy_kcal)} kcal</strong>,
+            <strong>${num(daily.sodium_mg)} mg sodium</strong> and
+            <strong>${num(daily.saturated_fat_g)} g saturated fat</strong> each day from this food.
+            Across the whole pack, FoodLens calculates about <strong>${num(total.energy_kcal)} kcal</strong>.
+        </div>
+    `;
+}
+
+function renderIngredients(data){
+    const ingredients=data.ingredient_intelligence?.ingredients || [];
+    const box=document.getElementById("ingredients");
+
+    if(!ingredients.length){
+        box.innerHTML=`<div class="empty">No ingredients were detected.</div>`;
+        return;
+    }
+
+    box.innerHTML=ingredients.map(item=>`
+        <div class="ingredient">
+            <div class="ingredient-name">${escapeHtml(item.name || "Unknown ingredient")}</div>
+            ${item.additive_code ? `<div class="code">${escapeHtml(item.additive_code)}</div>` : ""}
+        </div>
+    `).join("");
+}
+
+function renderEvidence(data){
+    const explanations=data.ingredient_intelligence?.explanations || [];
+    const additives=explanations.filter(x=>x.additive_code);
+    const box=document.getElementById("evidence");
+
+    if(!additives.length){
+        box.innerHTML=`<div class="empty">No verified additive evidence was returned for this scan.</div>`;
+        return;
+    }
+
+    box.innerHTML=additives.map(item=>{
+        const e=item.evidence || {};
+        return `
+            <div class="evidence">
+                <div class="evidence-code">${escapeHtml(item.additive_code)}</div>
+                <div class="evidence-name">${escapeHtml(item.official_name || "")}${item.synonym ? " · "+escapeHtml(item.synonym) : ""}</div>
+                <div class="evidence-function"><strong>What it does:</strong> ${escapeHtml(item.functional_class || "Not available")}</div>
+                <div class="evidence-description">${escapeHtml(item.description || "")}</div>
+                <div class="evidence-source"><strong>Reference:</strong> ${escapeHtml(e.authority || "Not available")}${e.source_year ? " · "+escapeHtml(e.source_year) : ""}</div>
+            </div>
+        `;
+    }).join("");
+}
+
+function toggleWhyAccordion(){
+    const body = document.getElementById("whyBody");
+    const icon = document.getElementById("whyToggleIcon");
+    if(body.style.display === "none"){
+        body.style.display = "block";
+        icon.textContent = "▼";
+    }else{
+        body.style.display = "none";
+        icon.textContent = "▶";
+    }
+}
+
+function renderExtendedIntelligence(data){
+    // 1. Allergen & Dietary Banner
+    const allgBox = document.getElementById("allergenBanner");
+    const allg = data.allergens_screening;
+    if(allg && (allg.allergen_warning || allg.dietary_warning || allg.status === "incomplete")){
+        let bannerClass = allg.allergen_warning ? "warning" : (allg.dietary_warning ? "caution" : "caution");
+        let icon = allg.allergen_warning ? "⚠️" : (allg.dietary_warning ? "🥗" : "ℹ️");
+        let title = allg.allergen_warning ? "Allergen Match Alert" : (allg.dietary_warning ? "Dietary Preference Conflict" : "Allergen Information Incomplete");
+        
+        let detailsHtml = "";
+        if(allg.allergen_matches && allg.allergen_matches.length){
+            detailsHtml += `<div><strong>Allergens detected:</strong> ${allg.allergen_matches.map(m => `"${escapeHtml(m.matched_term)}"`).join(", ")}</div>`;
+        }
+        if(allg.dietary_conflicts && allg.dietary_conflicts.length){
+            detailsHtml += `<div><strong>Dietary conflicts:</strong> ${allg.dietary_conflicts.map(c => `"${escapeHtml(c.matched_term)}"`).join(", ")}</div>`;
+        }
+        if(allg.disclaimer){
+            detailsHtml += `<div style="font-size:9px;margin-top:4px;opacity:0.85">${escapeHtml(allg.disclaimer)}</div>`;
+        }
+        allgBox.className = `allergen-banner ${bannerClass}`;
+        allgBox.innerHTML = `
+            <div class="allergen-banner-icon">${icon}</div>
+            <div>
+                <div class="allergen-banner-title">${escapeHtml(title)}</div>
+                <div class="allergen-banner-body">${detailsHtml}</div>
+            </div>
+        `;
+        allgBox.style.display = "flex";
+    } else {
+        allgBox.style.display = "none";
+    }
+
+    // 2. Confidence & Provenance
+    const provBox = document.getElementById("provenanceCard");
+    const prov = data.confidence_metadata;
+    if(prov){
+        const qm = prov.quality_metrics || {};
+        const dp = prov.data_provenance || {};
+        const rv = prov.rules_versioning || {};
+        const level = qm.confidence_level || "medium";
+        const badgeCls = level === "high" ? "level-high" : (level === "medium" ? "level-medium" : "level-low");
+        const sourceName = dp.source_name || "FoodLens";
+        const completeness = qm.data_completeness || "partial";
+        const engineVer = rv.foodlens_engine || "1.0";
+        provBox.innerHTML = `
+            <div class="provenance-left">
+                <span class="provenance-level ${badgeCls}" title="Rule-based confidence indicator based on source type and completeness; not a calibrated statistical probability.">${escapeHtml(level)} confidence (rule-based)</span>
+                <span class="provenance-text">Source: <strong>${escapeHtml(sourceName)}</strong> · Completeness: ${escapeHtml(completeness)}</span>
+            </div>
+            <div class="provenance-version">Engine v${escapeHtml(engineVer)}</div>
+        `;
+        provBox.style.display = "flex";
+    } else {
+        provBox.style.display = "none";
+    }
+
+    // 3. Why Explanations
+    const whyWrap = document.getElementById("whySectionWrap");
+    const whyBody = document.getElementById("whyBody");
+    const whyBadge = document.getElementById("whyBadge");
+    const whyList = data.why_explanations || [];
+    if(whyList && whyList.length){
+        whyBadge.textContent = `${whyList.length} points`;
+        whyBody.innerHTML = whyList.map(item => `
+            <div class="why-item">
+                <div class="why-item-subject">${escapeHtml(item.title || item.reason_type || "Finding")}</div>
+                <div class="why-item-reason">${escapeHtml(item.explanation || "")}</div>
+                <div class="why-item-source">${escapeHtml(item.source || "FoodLens Reference Guidelines")}</div>
+            </div>
+        `).join("");
+        whyWrap.style.display = "block";
+    } else {
+        whyWrap.style.display = "none";
+    }
+
+    // 4. Better Alternatives
+    const altWrap = document.getElementById("alternativesSectionWrap");
+    const altGrid = document.getElementById("alternativesGrid");
+    const alts = data.better_alternatives || [];
+    if(alts && alts.length){
+        altGrid.innerHTML = alts.slice(0, 3).map(alt => `
+            <div class="alt-card">
+                <div>
+                    <div class="alt-card-top">
+                        <div>
+                            <div class="alt-brand">${escapeHtml(alt.brand || "Category Alternative")}</div>
+                            <div class="alt-name">${escapeHtml(alt.name || "Alternative Product")}</div>
+                        </div>
+                    </div>
+                    <div class="alt-reasons">
+                        ${(alt.reasons || []).map(r => `<div class="alt-reason-badge">✓ ${escapeHtml(r)}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="alt-disclaimer">${escapeHtml(alt.disclaimer || "")}</div>
+            </div>
+        `).join("");
+        altWrap.style.display = "block";
+    } else {
+        altWrap.style.display = "none";
+    }
+}
+
+/* ---------- ANALYZE ---------- */
+
+document.getElementById("analyze").addEventListener("click",async function(){
+    const button=this;
+    const status=document.getElementById("status");
+    const userId=localStorage.getItem(STORED_USER_ID);
+    const packs=document.getElementById("packs").value;
+    const servings=document.getElementById("servings").value;
+    const file=document.getElementById("foodImage").files[0];
+
+    if(!userId){
+        status.style.display="block";
+        status.style.background="#fef3f2";
+        status.style.color="#b42318";
+        status.textContent="Please create your profile first.";
+        return;
+    }
+    if(!file){
+        status.style.display="block";
+        status.style.background="#fef3f2";
+        status.style.color="#b42318";
+        status.textContent="Please upload a food label.";
+        return;
+    }
+
+    button.disabled=true;
+    button.textContent="Analyzing…";
+    status.style.display="block";
+    status.style.background="#eeecff";
+    status.style.color="#5148e5";
+    status.textContent="FoodLens is reading the label and building your personal result…";
+
+    try{
+        const form=new FormData();
+        form.append("image",file);
+
+        let url=`${SCAN_API}?user_id=${encodeURIComponent(userId)}&packs_purchased=${encodeURIComponent(packs)}&servings_per_day=${encodeURIComponent(servings)}`;
+        if(activeProfileId) url += `&profile_id=${encodeURIComponent(activeProfileId)}`;
+
+        const response=await fetch(url,{method:"POST",body:form});
+        const data=await response.json();
+
+        if(!response.ok) throw new Error(data.detail || "Food analysis failed.");
+
+        lastScanData=data;
+
+        renderFoodSummary(data);
+        renderExtendedIntelligence(data);
+        renderAssessment(data);
+        renderReferenceChart(data);
+        renderNutrition(data);
+        renderServingCompare(data);
+        renderSimpleInsights(data);
+        renderConsumption(data);
+        renderIngredients(data);
+        renderEvidence(data);
+
+        homeDashboard.style.display="none";
+        scannerSection.style.display="none";
+        results.style.display="block";
+
+        status.style.background="#ecfdf3";
+        status.style.color="#027a48";
+        status.textContent="Analysis complete.";
+
+        updateCompareTray();
+        setTimeout(()=>results.scrollIntoView({behavior:"smooth"}),80);
+    }catch(error){
+        console.error(error);
+        status.style.background="#fef3f2";
+        status.style.color="#b42318";
+        status.textContent=error.message || "Something went wrong.";
+    }finally{
+        button.disabled=false;
+        button.textContent="Analyze with FoodLens";
+    }
+});
+
+/* ---------- EXISTING USER ---------- */
+const savedUserId=localStorage.getItem(STORED_USER_ID);
+const savedUserName=localStorage.getItem(STORED_USER_NAME);
+
+if(savedUserId){
+    document.getElementById("profileName").textContent=savedUserName || "Your profile";
+    document.getElementById("profileBadge").textContent="Personalized";
+    showProductApp();
+}
+/* ---------- SCAN METHOD TOGGLE ---------- */
+function setScanMethod(method) {
+    const barcodeBtn = document.getElementById("methodBarcodeBtn");
+    const uploadBtn = document.getElementById("methodUploadBtn");
+    const barcodePanel = document.getElementById("barcodePanel");
+    const uploadPanel = document.getElementById("uploadPanel");
+
+    if (method === "barcode") {
+        barcodeBtn.classList.add("active");
+        uploadBtn.classList.remove("active");
+        barcodePanel.style.display = "block";
+        uploadPanel.style.display = "none";
+    } else {
+        uploadBtn.classList.add("active");
+        barcodeBtn.classList.remove("active");
+        uploadPanel.style.display = "block";
+        barcodePanel.style.display = "none";
+        stopBarcodeScanner();
+    }
+}
+
+/* ---------- BARCODE SCANNER & LOOKUP ---------- */
+let barcodeStream = null;
+let barcodeDetector = null;
+let barcodeScanning = false;
+let currentBarcodeProduct = null;
+
+const startBarcodeBtn = document.getElementById("startBarcodeBtn");
+const stopBarcodeBtn = document.getElementById("stopBarcodeBtn");
+const barcodeVideo = document.getElementById("barcodeVideo");
+const barcodeVideoWrap = document.getElementById("barcodeVideoWrap");
+const barcodeStatusMsg = document.getElementById("barcodeStatusMsg");
+const manualBarcode = document.getElementById("manualBarcode");
+const lookupBarcodeBtn = document.getElementById("lookupBarcodeBtn");
+const barcodeProductPreview = document.getElementById("barcodeProductPreview");
+const productNotFound = document.getElementById("productNotFound");
+const barcodeAnalyzeBtn = document.getElementById("barcodeAnalyzeBtn");
+
+startBarcodeBtn.addEventListener("click", startBarcodeScanner);
+stopBarcodeBtn.addEventListener("click", stopBarcodeScanner);
+
+lookupBarcodeBtn.addEventListener("click", () => {
+    const barcode = manualBarcode.value.trim();
+    if (!barcode) {
+        barcodeStatusMsg.textContent = "Please enter a barcode number.";
+        return;
+    }
+    lookupBarcode(barcode);
+});
+
+manualBarcode.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        const barcode = manualBarcode.value.trim();
+        if (!barcode) {
+            barcodeStatusMsg.textContent = "Please enter a barcode number.";
+            return;
+        }
+        lookupBarcode(barcode);
+    }
+});
+
+barcodeAnalyzeBtn.addEventListener("click", analyzeBarcodeProduct);
+
+document.getElementById("barcodePreviewCompareBtn").addEventListener("click", function(){
+    if(!currentBarcodeProduct) return;
+    const product = currentBarcodeProduct.product || {};
+    // Use the flat nutrition from barcode preview (per-100g values)
+    const flatNutrition = product.nutrition || {};
+    addToCompare(null, product.name || "Barcode Product", product.brand || "", currentBarcodeProduct.barcode || null, flatNutrition);
+});
+
+async function startBarcodeScanner() {
+    if (!("BarcodeDetector" in window)) {
+        barcodeStatusMsg.textContent =
+            "Camera barcode scanning is not supported in this browser. Please enter the barcode manually below.";
+        return;
+    }
+
+    try {
+        barcodeDetector = new BarcodeDetector({
+            formats: [
+                "ean_13",
+                "ean_8",
+                "upc_a",
+                "upc_e",
+                "code_128"
+            ]
+        });
+
+        barcodeStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: { ideal: "environment" }
+            },
+            audio: false
+        });
+
+        barcodeVideo.srcObject = barcodeStream;
+        barcodeVideoWrap.style.display = "block";
+        startBarcodeBtn.style.display = "none";
+        stopBarcodeBtn.style.display = "block";
+        barcodeScanning = true;
+        barcodeStatusMsg.textContent = "Point your camera at the barcode.";
+
+        scanBarcodeFrame();
+    } catch (error) {
+        console.error("Camera access error:", error);
+        barcodeStatusMsg.textContent =
+            "Camera access failed. Please allow camera permissions or enter the barcode manually below.";
+    }
+}
+
+async function scanBarcodeFrame() {
+    if (!barcodeScanning) return;
+
+    try {
+        if (barcodeVideo.readyState >= 2) {
+            const detected = await barcodeDetector.detect(barcodeVideo);
+            if (detected.length > 0) {
+                const barcode = detected[0].rawValue;
+                barcodeStatusMsg.textContent = `Barcode detected: ${barcode}`;
+                manualBarcode.value = barcode;
+                stopBarcodeScanner();
+                await lookupBarcode(barcode);
+                return;
+            }
+        }
+    } catch (error) {
+        console.error("Barcode detection frame error:", error);
+    }
+
+    if (barcodeScanning) {
+        requestAnimationFrame(scanBarcodeFrame);
+    }
+}
+
+function stopBarcodeScanner() {
+    barcodeScanning = false;
+    if (barcodeStream) {
+        barcodeStream.getTracks().forEach(track => track.stop());
+        barcodeStream = null;
+    }
+    if (barcodeVideo) {
+        barcodeVideo.srcObject = null;
+    }
+    if (barcodeVideoWrap) {
+        barcodeVideoWrap.style.display = "none";
+    }
+    if (startBarcodeBtn) {
+        startBarcodeBtn.style.display = "block";
+    }
+    if (stopBarcodeBtn) {
+        stopBarcodeBtn.style.display = "none";
+    }
+}
+
+async function lookupBarcode(barcode) {
+    barcode = barcode.trim();
+    if (!barcode) {
+        barcodeStatusMsg.textContent = "Please enter a barcode number.";
+        return;
+    }
+
+    barcodeStatusMsg.textContent = "Finding product in database…";
+    productNotFound.classList.remove("visible");
+    productNotFound.style.display = "none";
+    barcodeProductPreview.classList.remove("visible");
+    barcodeProductPreview.style.display = "none";
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/scans/barcode/${encodeURIComponent(barcode)}`
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.found) {
+            barcodeStatusMsg.textContent = data.message || "Product not found in the product database.";
+            productNotFound.classList.add("visible");
+            productNotFound.style.display = "block";
+            return;
+        }
+
+        showBarcodeProduct(data);
+    } catch (error) {
+        console.error("Lookup error:", error);
+        barcodeStatusMsg.textContent =
+            "Could not look up product. Please verify your connection or enter the barcode again.";
+        productNotFound.classList.add("visible");
+        productNotFound.style.display = "block";
+    }
+}
+
+function showBarcodeProduct(data) {
+    currentBarcodeProduct = data;
+    const product = data.product || {};
+    const nutrition = product.nutrition || {};
+    const productName = product.name || "Unknown Product";
+    const brand = product.brand || "";
+    const image = product.image || product.image_small || "";
+    const quantity = product.quantity || "";
+    const servingSize = product.serving_size || "";
+
+    document.getElementById("previewBrand").textContent = brand;
+    document.getElementById("previewName").textContent = productName;
+
+    let meta = quantity;
+    if (servingSize) {
+        meta += (meta ? " · " : "") + `Serving: ${servingSize}`;
+    }
+    document.getElementById("previewMeta").textContent = meta;
+    document.getElementById("previewBarcode").textContent = `Barcode: ${data.barcode || ""}`;
+
+    const imgWrap = document.getElementById("productImgWrap");
+    if (image) {
+        imgWrap.innerHTML = `<img src="${escapeHtml(image)}" alt="${escapeHtml(productName)}" class="product-preview-img">`;
+    } else {
+        imgWrap.innerHTML = `<div class="product-preview-img-placeholder">🥫</div>`;
+    }
+
+    document.getElementById("previewNutrition").innerHTML = `
+        <div class="ppn-item">
+            <div class="ppn-value">${num(nutrition.energy_kcal)}</div>
+            <div class="ppn-label">Calories (kcal)</div>
+        </div>
+        <div class="ppn-item">
+            <div class="ppn-value">${num(nutrition.protein_g)}g</div>
+            <div class="ppn-label">Protein</div>
+        </div>
+        <div class="ppn-item">
+            <div class="ppn-value">${num(nutrition.carbohydrates_g)}g</div>
+            <div class="ppn-label">Carbs</div>
+        </div>
+        <div class="ppn-item">
+            <div class="ppn-value">${num(nutrition.total_sugar_g)}g</div>
+            <div class="ppn-label">Sugar</div>
+        </div>
+        <div class="ppn-item">
+            <div class="ppn-value">${num(nutrition.fat_g)}g</div>
+            <div class="ppn-label">Fat</div>
+        </div>
+        <div class="ppn-item">
+            <div class="ppn-value">${num(nutrition.saturated_fat_g)}g</div>
+            <div class="ppn-label">Sat. Fat</div>
+        </div>
+        <div class="ppn-item">
+            <div class="ppn-value">${num(nutrition.sodium_mg)}mg</div>
+            <div class="ppn-label">Sodium</div>
+        </div>
+    `;
+
+    barcodeProductPreview.classList.add("visible");
+    barcodeProductPreview.style.display = "block";
+    productNotFound.classList.remove("visible");
+    productNotFound.style.display = "none";
+    barcodeStatusMsg.textContent = "Product ready. Click 'Analyze with FoodLens' below.";
+}
+
+async function analyzeBarcodeProduct() {
+    if (!currentBarcodeProduct || !currentBarcodeProduct.barcode) {
+        barcodeStatusMsg.textContent = "Please look up a product first.";
+        return;
+    }
+
+    const userId = localStorage.getItem(STORED_USER_ID);
+    if (!userId) {
+        barcodeStatusMsg.textContent = "Please create your profile first.";
+        return;
+    }
+
+    const packs = document.getElementById("barcodePacks").value || 1;
+    const servings = document.getElementById("barcodeServings").value || 1;
+    const button = document.getElementById("barcodeAnalyzeBtn");
+
+    button.disabled = true;
+    button.textContent = "Analyzing with FoodLens…";
+    barcodeStatusMsg.textContent = "Running personalized FoodLens analysis…";
+
+    try {
+        let url = `${API_BASE}/api/scans/barcode/${encodeURIComponent(currentBarcodeProduct.barcode)}/analyze?user_id=${encodeURIComponent(userId)}&packs_purchased=${encodeURIComponent(packs)}&servings_per_day=${encodeURIComponent(servings)}`;
+        if(activeProfileId) url += `&profile_id=${encodeURIComponent(activeProfileId)}`;
+
+        const response = await fetch(url, { method: "POST" });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Barcode analysis failed.");
+        }
+
+        lastScanData = data;
+
+        // Render using the exact same existing FoodLens components
+        renderFoodSummary(data);
+        renderExtendedIntelligence(data);
+        renderAssessment(data);
+        renderReferenceChart(data);
+        renderNutrition(data);
+        renderServingCompare(data);
+        renderSimpleInsights(data);
+        renderConsumption(data);
+        renderIngredients(data);
+        renderEvidence(data);
+
+        homeDashboard.style.display = "none";
+        scannerSection.style.display = "none";
+        results.style.display = "block";
+
+        barcodeStatusMsg.textContent = "";
+        updateCompareTray();
+        setTimeout(() => results.scrollIntoView({ behavior: "smooth" }), 80);
+    } catch (error) {
+        console.error("Barcode analysis error:", error);
+        barcodeStatusMsg.textContent = error.message || "Analysis failed. Please try again.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Analyze with FoodLens";
+    }
+}
+
+/* ---------- SCAN HISTORY FUNCTIONS ---------- */
+async function loadHistoryList(){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    if(!userId) return;
+    const listEl = document.getElementById("historyList");
+    const q = (document.getElementById("historySearchInput")?.value || "").trim();
+    const st = (document.getElementById("historyFilterSelect")?.value || "").trim();
+    listEl.innerHTML = `<div class="empty">Loading your scan history…</div>`;
+
+    try{
+        let url = `${API_BASE}/api/scans/history/${encodeURIComponent(userId)}?limit=30`;
+        if(q) url += `&query=${encodeURIComponent(q)}`;
+        if(st) url += `&scan_type=${encodeURIComponent(st)}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        const items = data.scans || [];
+
+        if(!items.length){
+            listEl.innerHTML = `<div class="empty">No past scans found${q ? ` matching "${escapeHtml(q)}"` : ""}.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = items.map(item => `
+            <div class="item-card">
+                <div class="item-card-left">
+                    <div class="item-card-thumb">${item.scan_type === "barcode" ? "⬛" : "📷"}</div>
+                    <div class="item-card-details">
+                        <div class="item-card-brand">${escapeHtml(item.brand || (item.scan_type === "barcode" ? "BARCODE PRODUCT" : "LABEL PHOTO"))}</div>
+                        <div class="item-card-name">${escapeHtml(item.product_name || "Food Product")}</div>
+                        <div class="item-card-meta">
+                            ${new Date(item.created_at).toLocaleDateString()} · 
+                            ${item.serving_size_g ? `${num(item.serving_size_g)}g serving · ` : ""}
+                            ${item.scan_type === "barcode" ? "Barcode scan" : "Image scan"}
+                        </div>
+                    </div>
+                </div>
+                <div class="item-card-actions">
+                    <button class="btn-sm primary" onclick="replayScanHistory(${item.id})">View Result</button>
+                    <button class="btn-sm history-compare-btn"
+                        data-scan-id="${item.id}"
+                        data-name="${escapeHtml(item.product_name || "Food Product")}"
+                        data-brand="${escapeHtml(item.brand || "")}">+ Compare</button>
+                    <button class="btn-sm danger" onclick="deleteHistoryRecord(${item.id})">Delete</button>
+                </div>
+            </div>
+        `).join("");
+
+        // History compare buttons — fetch full nutrition on click
+        listEl.querySelectorAll(".history-compare-btn").forEach(btn => {
+            btn.addEventListener("click", async function(){
+                const scanId = this.dataset.scanId;
+                const name   = this.dataset.name;
+                const brand  = this.dataset.brand;
+                this.disabled = true;
+                this.textContent = "…";
+                try {
+                    const userId = localStorage.getItem(STORED_USER_ID);
+                    const r = await fetch(`${API_BASE}/api/scans/history/${encodeURIComponent(userId)}/${encodeURIComponent(scanId)}`);
+                    if(!r.ok) throw new Error("Could not load scan.");
+                    const record = await r.json();
+                    addToCompare(
+                        Number(scanId), name, brand,
+                        record.barcode || null,
+                        record.analysis_result?.nutrition || null
+                    );
+                } catch(e) {
+                    showToast("Could not load scan for comparison.", "error");
+                } finally {
+                    this.disabled = false;
+                    this.textContent = "+ Compare";
+                }
+            });
+        });
+    }catch(err){
+        console.error(err);
+        listEl.innerHTML = `<div class="empty">Unable to load scan history.</div>`;
+    }
+}
+
+document.getElementById("historySearchInput")?.addEventListener("input", debounce(loadHistoryList, 300));
+document.getElementById("historyFilterSelect")?.addEventListener("change", loadHistoryList);
+
+function debounce(fn, delay){
+    let timer = null;
+    return function(...args){
+        clearTimeout(timer);
+        timer = setTimeout(()=>fn.apply(this, args), delay);
+    };
+}
+
+async function replayScanHistory(scanId){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    try{
+        const res = await fetch(`${API_BASE}/api/scans/history/${encodeURIComponent(userId)}/${encodeURIComponent(scanId)}`);
+        if(!res.ok) throw new Error("History record not found.");
+        const record = await res.json();
+        const data = record.analysis_result;
+        if(data){
+            lastScanData = data;
+            renderFoodSummary(data);
+            renderExtendedIntelligence(data);
+            renderAssessment(data);
+            renderReferenceChart(data);
+            renderNutrition(data);
+            renderServingCompare(data);
+            renderSimpleInsights(data);
+            renderConsumption(data);
+            renderIngredients(data);
+            renderEvidence(data);
+
+            homeDashboard.style.display = "none";
+            scannerSection.style.display = "none";
+            results.style.display = "block";
+            updateCompareTray();
+            window.scrollTo({top:0, behavior:"smooth"});
+        }
+    }catch(e){
+        showToast(e.message || "Failed to load scan details.", "error");
+    }
+}
+
+async function deleteHistoryRecord(scanId){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    showConfirm("Remove this scan from your history?", async () => {
+        try{
+            const res = await fetch(`${API_BASE}/api/scans/history/${encodeURIComponent(userId)}/${encodeURIComponent(scanId)}`, {method:"DELETE"});
+            if(res.ok){
+                showToast("Scan removed.", "success");
+                loadHistoryList();
+            } else {
+                showToast("Failed to delete record.", "error");
+            }
+        }catch(e){
+            showToast("Failed to delete record.", "error");
+        }
+    });
+}
+
+/* ---------- SAVED FOODS / FAVORITES ---------- */
+async function loadSavedFoodsList(){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    if(!userId) return;
+    const listEl = document.getElementById("savedFoodsList");
+    listEl.innerHTML = `<div class="empty">Loading your saved foods…</div>`;
+
+    try{
+        const res = await fetch(`${SAVED_FOODS_API}/${encodeURIComponent(userId)}`);
+        const data = await res.json();
+        const items = data.saved_foods || [];
+
+        if(!items.length){
+            listEl.innerHTML = `<div class="empty">No saved foods yet. Click "★ Save to Favorites" on any scan result!</div>`;
+            return;
+        }
+
+        listEl.innerHTML = items.map(item => `
+            <div class="item-card">
+                <div class="item-card-left">
+                    <div class="item-card-thumb">★</div>
+                    <div class="item-card-details">
+                        <div class="item-card-brand">${escapeHtml(item.brand || "SAVED FOOD")}</div>
+                        <div class="item-card-name">${escapeHtml(item.product_name)}</div>
+                        <div class="item-card-meta">
+                            Saved on ${new Date(item.created_at).toLocaleDateString()}
+                        </div>
+                    </div>
+                </div>
+                <div class="item-card-actions">
+                    <button class="btn-sm saved-compare-btn" data-id="${item.id}" data-name="${escapeHtml(item.product_name)}" data-brand="${escapeHtml(item.brand||"")}">+ Compare</button>
+                    <button class="btn-sm danger" onclick="deleteSavedFood(${item.id})">Remove</button>
+                </div>
+            </div>
+        `).join("");
+
+        // Attach compare click handlers after rendering
+        listEl.querySelectorAll(".saved-compare-btn").forEach(btn => {
+            btn.addEventListener("click", function(){
+                addToCompare(
+                    Number(this.dataset.id),
+                    this.dataset.name,
+                    this.dataset.brand,
+                    null,
+                    null
+                );
+            });
+        });
+    }catch(err){
+        listEl.innerHTML = `<div class="empty">Unable to load saved foods.</div>`;
+    }
+}
+
+async function deleteSavedFood(savedFoodId){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    try{
+        const res = await fetch(`${SAVED_FOODS_API}/${encodeURIComponent(userId)}/${encodeURIComponent(savedFoodId)}`, {method:"DELETE"});
+        if(res.ok) loadSavedFoodsList();
+    }catch(e){
+        showToast("Failed to remove saved food.", "error");
+    }
+}
+
+document.getElementById("saveFoodBtn").addEventListener("click", async function(){
+    if(!lastScanData) return;
+    const userId = localStorage.getItem(STORED_USER_ID);
+    const prod = lastScanData.product || {};
+    const name = prod.name || (lastScanData.nutrition?.per_serving ? "Scanned Product" : "Food Item");
+    const brand = prod.brand || "";
+    const barcode = lastScanData.barcode || null;
+    const btn = this;
+
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+
+    try{
+        const res = await fetch(SAVED_FOODS_API, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                user_id: Number(userId),
+                product_name: name,
+                brand: brand,
+                barcode: barcode,
+                nutrition_summary: lastScanData.nutrition,
+                source: lastScanData.source?.name || "scan"
+            })
+        });
+        const saveData = await res.json();
+        if(!res.ok) throw new Error(saveData.detail || "Could not save food.");
+        if(saveData.already_saved){
+            showToast("Already in your saved foods.", "info");
+        } else {
+            btn.textContent = "★ Saved!";
+            btn.style.background = "var(--green-soft)";
+            btn.style.color = "var(--green)";
+            setTimeout(()=>{
+                btn.textContent = "★ Save to Favorites";
+                btn.style.background = "";
+                btn.style.color = "";
+                btn.disabled = false;
+            }, 2500);
+            return;
+        }
+    }catch(e){
+        showToast(e.message || "Failed to save food.", "error");
+    }
+    btn.disabled = false;
+    btn.textContent = "★ Save to Favorites";
+});
+
+/* ---------- PRODUCT COMPARISON ---------- */
+function updateCompareTray(){
+    const tray = document.getElementById("compareTray");
+    const itemsEl = document.getElementById("compareTrayItems");
+    if(!tray) return;
+    if(compareProductList.length === 0){
+        tray.style.display = "none";
+        return;
+    }
+    tray.style.display = "flex";
+    itemsEl.textContent = compareProductList.map(p => p.name).join("  ·  ") +
+        ` (${compareProductList.length}/4)`;
+}
+
+function addToCompare(id, name, brand, barcode, nutritionData){
+    if(compareProductList.length >= 4){
+        showToast("You can compare up to 4 products at once.", "warn");
+        return;
+    }
+    if(compareProductList.some(p => p.name === name)){
+        showToast(`"${name}" is already in the compare tray.`, "info");
+        return;
+    }
+    compareProductList.push({
+        id, name, brand, barcode,
+        nutrition: nutritionData || (lastScanData?.nutrition || {})
+    });
+    updateCompareTray();
+    showToast(`"${name}" added to compare tray.`, "success");
+}
+
+function goToCompare(){
+    showHome();
+    showSubview("compareSubview");
+    renderComparisonScreen();
+}
+
+function clearComparisonTray(){
+    compareProductList = [];
+    updateCompareTray();
+    renderComparisonScreen();
+}
+
+// Add to compare from result page
+document.getElementById("addToCompareBtn").addEventListener("click", function(){
+    if(!lastScanData) return;
+    const prod = lastScanData.product || {};
+    const name = prod.name || lastScanData.barcode || "Scanned Food";
+    const brand = prod.brand || "";
+    const barcode = lastScanData.barcode || null;
+    addToCompare(null, name, brand, barcode, lastScanData.nutrition);
+});
+
+document.getElementById("runCompareBtn")?.addEventListener("click", renderComparisonScreen);
+
+async function renderComparisonScreen(){
+    const box = document.getElementById("compareContent");
+    if(!compareProductList.length){
+        box.innerHTML = `
+            <div class="empty" style="padding:28px;text-align:center">
+                <div style="font-size:28px;margin-bottom:10px">⇄</div>
+                <div style="font-size:13px;font-weight:750;color:var(--text)">No products in tray yet</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">
+                    Scan or analyze a food, then click <strong>⇄ Add to Compare</strong> on the result page.<br>
+                    Or click <strong>+ Compare</strong> on any item in Scan History or Saved Foods.
+                </div>
+            </div>`;
+        return;
+    }
+
+    box.innerHTML = `<div class="empty" style="padding:14px;text-align:center;color:var(--muted)">Loading comparison…</div>`;
+
+    try{
+        const payload = {
+            products: compareProductList.map(p => {
+                // p.nutrition is the full NutritionData object: {serving_size_g, per_100g:{...}, per_serving:{...}}
+                // Handle both nested (from analysis result) and flat (from barcode preview) shapes
+                let per100g = {};
+                let perServing = {};
+                let serving_size_g = null;
+                let servings_per_pack = null;
+
+                const n = p.nutrition;
+                if(n && typeof n === "object"){
+                    if(n.per_100g && typeof n.per_100g === "object"){
+                        // Nested NutritionData shape
+                        per100g = n.per_100g;
+                        perServing = n.per_serving || {};
+                        serving_size_g = n.serving_size_g || null;
+                        servings_per_pack = n.servings_per_pack || null;
+                    } else if(n.energy_kcal !== undefined || n.protein_g !== undefined){
+                        // Flat shape (barcode preview product.nutrition)
+                        per100g = n;
+                    }
+                }
+
+                return {
+                    name: p.name,
+                    brand: p.brand || "",
+                    barcode: p.barcode || null,
+                    serving_size_g,
+                    servings_per_pack,
+                    per_100g: per100g,
+                    per_serving: perServing
+                };
+            })
+        };
+
+        // Validate at least 2 products have some nutrition data
+        const withData = payload.products.filter(p =>
+            Object.values(p.per_100g || {}).some(v => v !== null && v !== undefined)
+        );
+        if(withData.length < 2){
+            box.innerHTML = `
+                <div class="empty" style="padding:24px;text-align:center">
+                    <div style="font-size:22px;margin-bottom:8px">⚠️</div>
+                    <div style="font-size:13px;font-weight:750">Not enough nutrition data</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">
+                        The products in your tray don't have enough nutrition data for comparison.<br>
+                        Try adding products that have been <strong>fully analyzed</strong> with FoodLens first.
+                    </div>
+                    <button class="btn-sm danger" onclick="clearComparisonTray()" style="margin-top:14px">Clear Tray</button>
+                </div>`;
+            return;
+        }
+
+        const res = await fetch(`${PRODUCTS_API}/compare`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        if(!res.ok){
+            const err = await res.json();
+            throw new Error(err.detail || "Comparison failed");
+        }
+
+        const compData = await res.json();
+        const prods = compData.products || [];
+        const nutrientRows = compData.nutrients_comparison || [];
+
+        const nutrients = [
+            ["Energy",       "energy_kcal",      "kcal"],
+            ["Protein",      "protein_g",         "g"],
+            ["Carbohydrates","carbohydrates_g",   "g"],
+            ["Total Sugar",  "total_sugar_g",     "g"],
+            ["Added Sugar",  "added_sugar_g",     "g"],
+            ["Fat",          "fat_g",             "g"],
+            ["Saturated Fat","saturated_fat_g",   "g"],
+            ["Trans Fat",    "trans_fat_g",       "g"],
+            ["Fiber",        "fiber_g",           "g"],
+            ["Sodium",       "sodium_mg",         "mg"]
+        ];
+
+        // Lower-is-better nutrients
+        const lowerBetter = new Set(["total_sugar_g","added_sugar_g","saturated_fat_g","trans_fat_g","sodium_mg","fat_g"]);
+        // Higher-is-better nutrients
+        const higherBetter = new Set(["protein_g","fiber_g"]);
+
+        let html = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+                <span style="font-size:11px;color:var(--muted)">
+                    Comparing <strong>${prods.length}</strong> products · per 100g basis
+                </span>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <span style="font-size:10px;color:var(--muted)">
+                        <span class="diff-badge diff-lower" style="display:inline-block">Best</span> = lowest for sugar/sodium/fat &nbsp;
+                        <span class="diff-badge diff-higher" style="display:inline-block">Best</span> = highest for protein/fiber
+                    </span>
+                    <button class="btn-sm danger" onclick="clearComparisonTray()">Clear All</button>
+                </div>
+            </div>
+
+            <!-- Product header cards -->
+            <div style="display:grid;grid-template-columns:160px repeat(${prods.length}, 1fr);gap:10px;margin-bottom:14px">
+                <div></div>
+                ${prods.map((p, i) => `
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;position:relative">
+                        <div style="font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase">${escapeHtml(p.brand || "")}</div>
+                        <div style="font-size:13px;font-weight:850;margin-top:3px;color:var(--text)">${escapeHtml(p.name || "Product")}</div>
+                        ${p.serving_size_g ? `<div style="font-size:10px;color:var(--light);margin-top:3px">Serving: ${num(p.serving_size_g)}g</div>` : ""}
+                        <button onclick="removeFromCompare(${i})" style="position:absolute;top:8px;right:8px;background:transparent;border:0;font-size:14px;color:var(--light);cursor:pointer;line-height:1" title="Remove">✕</button>
+                    </div>
+                `).join("")}
+            </div>
+
+            <!-- Nutrient table -->
+            <div style="overflow-x:auto">
+            <table class="compare-screen-table">
+                <thead>
+                    <tr>
+                        <th style="min-width:140px">Nutrient (per 100g)</th>
+                        ${prods.map(p => `<th>${escapeHtml(p.brand ? p.brand + " · " : "")}${escapeHtml(p.name || "")}</th>`).join("")}
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        nutrients.forEach(([label, key, unit]) => {
+            const row = nutrientRows.find(r => r.key === key);
+            const vals = row ? row.values_per_100g : prods.map(() => null);
+            const defined = vals.filter(v => v !== null && v !== undefined);
+
+            let bestIdx = -1;
+            if(defined.length > 1){
+                if(lowerBetter.has(key)){
+                    const min = Math.min(...defined);
+                    bestIdx = vals.indexOf(min);
+                } else if(higherBetter.has(key)){
+                    const max = Math.max(...defined);
+                    bestIdx = vals.indexOf(max);
+                }
+            }
+
+            html += `<tr><td><strong>${label}</strong> <span style="color:var(--light);font-weight:400">(${unit})</span></td>`;
+            vals.forEach((val, idx) => {
+                const isBest = idx === bestIdx && val !== null;
+                const display = val !== null && val !== undefined
+                    ? `${num(val)} ${unit}`
+                    : `<span class="diff-none">—</span>`;
+                const badge = isBest
+                    ? ` <span class="diff-badge ${lowerBetter.has(key) ? "diff-lower" : "diff-higher"}">Best</span>`
+                    : "";
+                html += `<td style="${isBest ? "background:rgba(7,148,85,.04)" : ""}">${display}${badge}</td>`;
+            });
+            html += `</tr>`;
+        });
+
+        html += `</tbody></table></div>`;
+
+        // 2-product diff summary strip
+        if(prods.length === 2){
+            const diffItems = nutrientRows
+                .filter(r => r.diff_note &&
+                    !r.diff_note.startsWith("Identical") &&
+                    !r.diff_note.startsWith("Data unavailable"))
+                .slice(0, 5);
+            if(diffItems.length){
+                html += `
+                    <div style="margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px">
+                        <div style="font-size:11px;font-weight:800;margin-bottom:10px;color:var(--text)">Key Differences</div>
+                        ${diffItems.map(r => `
+                            <div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.5">
+                                ${escapeHtml(r.diff_note)}
+                            </div>
+                        `).join("")}
+                    </div>`;
+            }
+        }
+
+        html += `<p style="font-size:9px;color:var(--light);margin-top:12px;line-height:1.5">
+            Comparison is based on per-100g reported values. Missing values shown as — and never assumed to be zero.
+        </p>`;
+
+        box.innerHTML = html;
+
+    }catch(err){
+        console.error(err);
+        box.innerHTML = `<div class="empty">Failed to load comparison: ${escapeHtml(err.message)}</div>`;
+    }
+}
+
+function removeFromCompare(idx){
+    compareProductList.splice(idx, 1);
+    updateCompareTray();
+    renderComparisonScreen();
+}
+
+/* Toast notification helper */
+function showToast(msg, type="info"){
+    let toast = document.getElementById("flToast");
+    if(!toast){
+        toast = document.createElement("div");
+        toast.id = "flToast";
+        toast.style.cssText = `
+            position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+            padding:10px 20px;border-radius:12px;font-size:12px;font-weight:700;
+            z-index:9999;transition:opacity .3s;pointer-events:none;white-space:nowrap;
+            box-shadow:0 8px 24px rgba(0,0,0,.15)
+        `;
+        document.body.appendChild(toast);
+    }
+    const colors = {
+        success: "background:#ecfdf3;color:#027a48;border:1px solid #abefc6",
+        warn:    "background:#fff7ed;color:#b54708;border:1px solid #fedf89",
+        info:    "background:var(--primary-soft);color:var(--primary-dark);border:1px solid var(--primary)",
+        error:   "background:#fef3f2;color:#b42318;border:1px solid #fecdca"
+    };
+    toast.style.cssText += `;${colors[type] || colors.info}`;
+    toast.textContent = msg;
+    toast.style.opacity = "1";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.style.opacity = "0"; }, 2800);
+}
+
+/* Confirm dialog helper (replaces browser confirm()) */
+function showConfirm(message, onConfirm){
+    let overlay = document.getElementById("flConfirmOverlay");
+    if(!overlay){
+        overlay = document.createElement("div");
+        overlay.id = "flConfirmOverlay";
+        overlay.style.cssText = `
+            position:fixed;inset:0;background:rgba(16,24,40,.55);backdrop-filter:blur(3px);
+            z-index:200;display:flex;align-items:center;justify-content:center;padding:16px
+        `;
+        overlay.innerHTML = `
+            <div style="background:#fff;border-radius:20px;padding:26px 28px;max-width:380px;width:100%;
+                        box-shadow:0 25px 60px rgba(0,0,0,.2)">
+                <div id="flConfirmMsg" style="font-size:14px;font-weight:750;color:#101828;line-height:1.5"></div>
+                <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+                    <button id="flConfirmCancel" style="padding:9px 18px;border-radius:10px;border:1px solid #d0d5dd;
+                        background:#fff;font-size:12px;font-weight:750;cursor:pointer;color:#667085">Cancel</button>
+                    <button id="flConfirmOk" style="padding:9px 18px;border-radius:10px;border:0;
+                        background:#d92d20;color:#fff;font-size:12px;font-weight:750;cursor:pointer">Delete</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        document.getElementById("flConfirmCancel").addEventListener("click", () => {
+            overlay.style.display = "none";
+        });
+    }
+    document.getElementById("flConfirmMsg").textContent = message;
+    overlay.style.display = "flex";
+    const okBtn = document.getElementById("flConfirmOk");
+    const newOkBtn = okBtn.cloneNode(true); // remove old listeners
+    okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+    newOkBtn.addEventListener("click", () => {
+        overlay.style.display = "none";
+        onConfirm();
+    });
+}
+
+/* ---------- LOG CONSUMPTION & FEEDBACK ---------- */
+document.getElementById("logConsumptionBtn").addEventListener("click", async function(){
+    if(!lastScanData) return;
+    const userId = localStorage.getItem(STORED_USER_ID);
+    const prod = lastScanData.product || {};
+    const name = prod.name || "Scanned Food";
+    const ps = lastScanData.nutrition?.per_serving || {};
+    const btn = this;
+
+    btn.disabled = true;
+    btn.textContent = "Logging…";
+
+    try{
+        const res = await fetch(CONSUMPTION_API, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                user_id: Number(userId),
+                profile_id: activeProfileId ? Number(activeProfileId) : null,
+                product_name: name,
+                brand: prod.brand || "",
+                barcode: lastScanData.barcode || null,
+                servings_consumed: 1.0,
+                estimated_nutrients: ps
+            })
+        });
+        if(!res.ok) throw new Error("Could not log intake.");
+        btn.textContent = "✓ Logged!";
+        btn.style.background = "var(--green-soft)";
+        btn.style.color = "var(--green)";
+        setTimeout(()=>{
+            btn.textContent = "🍽 Log to Daily Intake";
+            btn.style.background = "";
+            btn.style.color = "";
+            btn.disabled = false;
+        }, 2500);
+    }catch(e){
+        showToast(e.message || "Failed to log intake.", "error");
+        btn.disabled = false;
+        btn.textContent = "🍽 Log to Daily Intake";
+    }
+});
+
+/* ---------- FEEDBACK MODAL ---------- */
+document.getElementById("reportFeedbackBtn").addEventListener("click", ()=>{
+    const modal = document.getElementById("feedbackModal");
+    const pName = document.getElementById("fbProductName");
+    const name = lastScanData?.product?.name || "Scanned Food Item";
+    pName.value = name;
+    modal.classList.add("active");
+});
+
+function closeFeedbackModal(){
+    document.getElementById("feedbackModal").classList.remove("active");
+    document.getElementById("fbStatus").textContent = "";
+}
+
+document.getElementById("submitFeedbackBtn").addEventListener("click", async function(){
+    const userId = localStorage.getItem(STORED_USER_ID);
+    const btn = this;
+    const status = document.getElementById("fbStatus");
+    const reportType = document.getElementById("fbReportType").value;
+    const notes = document.getElementById("fbNotes").value.trim();
+
+    if(!notes){
+        status.style.color = "#b42318";
+        status.textContent = "Please add some notes about the discrepancy.";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Submitting…";
+
+    try{
+        const res = await fetch(FEEDBACK_API, {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                user_id: Number(userId),
+                barcode: lastScanData?.barcode || null,
+                issue_type: reportType,
+                message: notes,
+                submitted_data: lastScanData?.nutrition || null
+            })
+        });
+        if(!res.ok) throw new Error("Failed to submit feedback.");
+        status.style.color = "#027a48";
+        status.textContent = "Thank you! Your correction report has been received.";
+        setTimeout(closeFeedbackModal, 2000);
+    }catch(e){
+        status.style.color = "#b42318";
+        status.textContent = e.message || "Could not submit report.";
+    }finally{
+        btn.disabled = false;
+        btn.textContent = "Submit Correction";
+    }
+});
+</script>
+</body>
+</html>
